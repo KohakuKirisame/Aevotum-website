@@ -9,7 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-from build import OUT, PAGES, PROJECT, ROOT, directory
+from build import DESKTOP, OUT, PAGES, PROJECT, ROOT, directory
 
 
 class HTML(HTMLParser):
@@ -118,10 +118,25 @@ def check():
         doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
         assert "desktop" in doc.ids and PROJECT["desktop_ci"] in doc.references
         skin = "desktop/" + ("" if lang == "en" else "zh-")
-        for mode in ("light", "dark"):
-            assert any(ref.endswith(skin + mode + ".png") for ref in doc.references)
+        for prefix in ("", "request-", "history-"):
+            for mode in ("light", "dark"):
+                filename = skin + prefix + mode + ".png"
+                assert any(ref.endswith(filename) for ref in doc.references)
+                common.add(filename)
         assert any("apps/vault-desktop/README.md" in ref and PROJECT["checkpoint"] in ref for ref in doc.references)
-    common.update({"desktop/light.png", "desktop/dark.png", "desktop/zh-light.png", "desktop/zh-dark.png"})
+        assert DESKTOP["source"] == PROJECT["checkpoint"] and DESKTOP["tag"] == "vault-desktop-v" + DESKTOP["version"]
+        release = PROJECT["software"] + "/releases/"
+        base_download = release + "download/" + DESKTOP["tag"] + "/"
+        filenames = {"Vault-Desktop-aarch64-apple-darwin.zip", "Vault-Desktop-x86_64-pc-windows-msvc.zip"}
+        assert {a["filename"] for a in DESKTOP["archives"]} == filenames and len(DESKTOP["archives"]) == 2
+        expected_links = {base_download + name for name in filenames | {"SHA256SUMS.txt"}}
+        assert {link for link in doc.references if "/releases/download/" in link} == expected_links
+        assert release + "tag/" + DESKTOP["tag"] in doc.references
+        body = (OUT / directory(lang, "docs") / "index.html").read_text()
+        for asset in DESKTOP["archives"]:
+            assert asset["bytes"] > 0 and re.fullmatch(r"[a-f0-9]{64}", asset["sha256"]) and asset["sha256"] in body
+        home = html[(OUT / directory(lang, "home") / "index.html").resolve()]
+        assert any(urlsplit(link).fragment == "desktop" and "docs" in link for link in home.references)
     common.update({
         "motion/motion.css", "motion/motion.js", "motion/LICENSE-MIT.txt",
         "moments/moments.js", "moments/lib.js", "moments/pinned-chapters/moment.js", "moments/pinned-chapters/moment.css",

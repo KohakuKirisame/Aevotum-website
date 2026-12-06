@@ -1505,3 +1505,36 @@ dd {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+
+.desktop-version {
+  color: var(--muted);
+  font: 0.46em var(--mono);
+  vertical-align: middle;
+}
+.desktop-downloads, .desktop-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-block: 16px;
+}
+.desktop-links a { color: var(--gold); text-underline-offset: 4px; }
+.guide #desktop details { border-bottom: 1px solid var(--line); }
+.guide #desktop summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  color: var(--ink);
+  padding: 12px 2px 12px 0;
+}
+.guide #desktop summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--muted);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.guide #desktop details[open] summary::after { transform: rotate(225deg); }
+.desktop-digests { margin: 0 0 18px; }
+.desktop-digests code { overflow-wrap: anywhere; font-size: 13px; }

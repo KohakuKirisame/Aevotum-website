@@ -1,0 +1,19 @@
+{
+  "tag": "vault-desktop-v0.2.0",
+  "version": "0.2.0",
+  "source": "e3bcaa558ec0deee53b2d3511b3ce017b8eb8aaf",
+  "archives": [
+    {
+      "platform": "macOS ARM64",
+      "filename": "Vault-Desktop-aarch64-apple-darwin.zip",
+      "bytes": 3467492,
+      "sha256": "919b1dcd2e0546b00a6729c74f0f88acb80b4921062f5567571b4e97c2c70af9"
+    },
+    {
+      "platform": "Windows x86_64",
+      "filename": "Vault-Desktop-x86_64-pc-windows-msvc.zip",
+      "bytes": 2969627,
+      "sha256": "4a63fdcb4ec0bf15737618ac689eb31334f996ff2c72b1e0d80c5f97b5b8ad55"
+    }
+  ]
+}
