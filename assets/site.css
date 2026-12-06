@@ -1490,3 +1490,15 @@ dd {
     transform: none !important;
   }
 }
+
+.desktop-preview {
+  display: block;
+  margin-block: 20px;
+}
+.desktop-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}

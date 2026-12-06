@@ -43,6 +43,8 @@ class HTML(HTMLParser):
             self.alternates[a["hreflang"]] = a["href"]
         if tag == "link" and a.get("rel") == "canonical":
             self.canonical = a["href"]
+        if tag == "source" and "srcset" in a:
+            self.references.extend(item.strip().split()[0] for item in a["srcset"].split(","))
         for attr in ("src", "href"):
             if attr in a:
                 self.references.append(a[attr])
@@ -112,6 +114,14 @@ def check():
     assert len(navigation_versions) == 1, ("mixed navigation versions", navigation_versions)
     common = {"site.css","site.js","mark.svg","continuity.svg","share.png","reports/matched.json","reports/mismatched.json","reports/verification-report-v1.json",
               "fonts/dm-sans.woff2","fonts/dm-sans-OFL.txt","fonts/instrument-serif-italic.woff2","fonts/instrument-serif-italic-OFL.txt"}
+    for lang in ("en", "zh"):
+        doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
+        assert "desktop" in doc.ids and PROJECT["desktop_ci"] in doc.references
+        skin = "desktop/" + ("" if lang == "en" else "zh-")
+        for mode in ("light", "dark"):
+            assert any(ref.endswith(skin + mode + ".png") for ref in doc.references)
+        assert any("apps/vault-desktop/README.md" in ref and PROJECT["checkpoint"] in ref for ref in doc.references)
+    common.update({"desktop/light.png", "desktop/dark.png", "desktop/zh-light.png", "desktop/zh-dark.png"})
     common.update({
         "motion/motion.css", "motion/motion.js", "motion/LICENSE-MIT.txt",
         "moments/moments.js", "moments/lib.js", "moments/pinned-chapters/moment.js", "moments/pinned-chapters/moment.css",
