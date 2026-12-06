@@ -9,7 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-from build import OUT, PAGES, PROJECT, directory
+from build import OUT, PAGES, PROJECT, ROOT, directory
 
 
 class HTML(HTMLParser):
@@ -110,7 +110,7 @@ def check():
             if u.fragment:
                 assert dest in html and u.fragment in html[dest].ids, (path, ref)
     assert len(navigation_versions) == 1, ("mixed navigation versions", navigation_versions)
-    common = {"site.css","site.js","mark.svg","continuity.svg","share.png","reports/matched.json","reports/mismatched.json",
+    common = {"site.css","site.js","mark.svg","continuity.svg","share.png","reports/matched.json","reports/mismatched.json","reports/verification-report-v1.json",
               "fonts/dm-sans.woff2","fonts/dm-sans-OFL.txt","fonts/instrument-serif-italic.woff2","fonts/instrument-serif-italic-OFL.txt"}
     common.update({
         "motion/motion.css", "motion/motion.js", "motion/LICENSE-MIT.txt",
@@ -125,8 +125,18 @@ def check():
     assert ok["outcome"] == "verified" and ok["as_of_height"] == "31"
     assert bad["outcome"] == "rejected" and bad["error"]["code"] == "ENDPOINT_MISMATCH"
     assert bad["checks"]["endpoint"] == "failed" and ok["checks"]["endpoint"] == "passed"
-    for r in (ok, bad):
-        assert r["execution_profile"] == "local" and r["latest_state"] == "not_established"
+    context = json.loads((ROOT / "content/demo.json").read_bytes())
+    assert context["source"] == PROJECT["checkpoint"]
+    assert ok["input_digest"] == bad["input_digest"] == context["input_digest"]
+    assert ok["input_bytes"] == bad["input_bytes"] and ok["trusted_genesis"] == bad["trusted_genesis"] == context["trusted_genesis"]
+    assert bad["as_of_height"] is None and bad["terminal"] is None and bad["counts"] is None
+    for name in ("matched", "mismatched", "verification-report-v1"):
+        assert (OUT / "assets/reports" / (name + ".json")).read_bytes() == (ROOT / "content" / (name + ".json")).read_bytes()
+    for r, token in [(ok, context["recorded_endpoint"]), (bad, context["different_endpoint"])]:
+        endpoint = r["expected_endpoint"]
+        assert token == ":".join(endpoint[k] for k in ("event_count", "height", "execution_digest"))
+        assert r["report_profile"] == "verification-report-v1"
+        assert r["execution_profile"] == "local" and r["freshness"] == "unknown"
         assert r["distributed_finality"] == "not_applicable"
     print(f"{len(html)} pages, language pairs, routes, fragments, reports and {len(actual)} public files verified.")
 

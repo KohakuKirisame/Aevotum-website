@@ -20,26 +20,20 @@ def main():
     if revision != pin or changes:
         parser.error("Use a clean checkout at the public checkpoint in content/project.json.")
     with tempfile.TemporaryDirectory(prefix="aevotum-site-demo-") as work:
-        capture = Path(work) / "evidence"
-        subprocess.run([sys.executable, "scripts/evidence_demo.py", "--output", str(capture)], cwd=source, check=True)
-        scenarios = json.loads((capture / "results.json").read_text())["scenarios"]
-        sample = next(s for s in scenarios if s["scenario"] == "recovery")
-        genesis = sample["external_trusted_genesis"]
-        endpoint = sample["external_expected_endpoint"]
-        count, height, digest = endpoint.split(":")
-        changed = f"{count}:{int(height)+1}:{digest}"
-        accepted = json.loads((capture / "recovery-verified.json").read_text())
-        reject = subprocess.run(
-            [str(source / "target/debug/aevotum"), "evidence", "verify", str(capture / "recovery.evidence"), genesis, changed],
-            capture_output=True, text=True,
-        )
-        rejected = json.loads(reject.stdout)
-        if accepted["outcome"] != "verified" or reject.returncode != 2 or rejected["error"]["code"] != "ENDPOINT_MISMATCH":
-            raise ValueError("Unexpected CLI outcome. Review the capture before publishing.")
+        capture = Path(work) / "preview"
+        subprocess.run([sys.executable, "scripts/preview_reports.py", "--output", str(capture)], cwd=source, check=True)
+        catalog = json.loads((capture / "cases.json").read_bytes())
+        accepted = json.loads((capture / "matched.json").read_bytes())
+        rejected = json.loads((capture / "mismatched.json").read_bytes())
+        if (accepted["outcome"] != "verified" or rejected["error"]["code"] != "ENDPOINT_MISMATCH"
+                or accepted["input_digest"] != rejected["input_digest"]):
+            raise ValueError("Unexpected captured response pair")
+        (CONTENT / "verification-report-v1.json").write_bytes((capture / "verification-report-v1.json").read_bytes())
         records = {
             "matched": accepted, "mismatched": rejected,
             "demo": {"source": pin, "scenario": "recovery", "synthetic": True,
-                     "trusted_genesis": genesis, "recorded_endpoint": endpoint, "different_endpoint": changed},
+                     "trusted_genesis": catalog["trusted_genesis"], "recorded_endpoint": catalog["endpoints"]["recovery"],
+                     "different_endpoint": catalog["endpoints"]["different-height"], "input_digest": accepted["input_digest"]},
         }
         for name, data in records.items():
             (CONTENT / (name + ".json")).write_text(json.dumps(data, indent=2) + "\n")
