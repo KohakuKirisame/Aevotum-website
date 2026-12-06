@@ -1,10 +1,10 @@
 {
   "software": "https://github.com/KohakuKirisame/Aevotum",
   "website_repo": "https://github.com/KohakuKirisame/Aevotum-website",
-  "site_url": "https://kohakukirisame.github.io/Aevotum-website/",
-  "checkpoint": "cf681eea15d184500a08828fb664094cead04be1",
+  "site_url": "https://aevotum.dev/",
+  "checkpoint": "d1ee42c0790bac088c538a45ac19d9f6575356ab",
   "checked": "2026-12-06",
   "testnet_target": "2027-01-01",
-  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47712124045",
-  "desktop_ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47712123964"
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47712515666",
+  "desktop_ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47712515583"
 }

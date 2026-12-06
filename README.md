@@ -2,7 +2,7 @@
 
 The bilingual public site for Aevotum, a Rust research preview for post-quantum authorization and offline recovery evidence. English is served at the project root and Simplified Chinese at `zh/`. The language control keeps the current page and section.
 
-[Website](https://kohakukirisame.github.io/Aevotum-website/) · [中文](https://kohakukirisame.github.io/Aevotum-website/zh/) · [Protocol source](https://github.com/KohakuKirisame/Aevotum)
+[Website](https://aevotum.dev/) · [中文](https://aevotum.dev/zh/) · [Protocol source](https://github.com/KohakuKirisame/Aevotum)
 
 ## Develop
 
