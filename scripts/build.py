@@ -96,7 +96,7 @@ class Page:
 
     def brand(self, symbol=False):
         if symbol:
-            return f'<a class="brand symbol-brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img width="50" height="50" src="{self.asset("brand/symbol-on-dark.svg")}" alt="Aevotum"></a>'
+            return f'<a class="brand symbol-brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img width="50" height="50" src="{self.asset("brand/symbol-on-dark.svg")}?v=original-a" alt="Aevotum"></a>'
         return f'<a class="brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img class="brand-lockup" width="180" height="49" src="{self.asset("aevotum-logo-dark.svg")}" alt="Aevotum"></a>'
 
     def header(self):
@@ -216,8 +216,8 @@ class Page:
         symbols=[]
         for surface, label in (("dark",t("Dark backgrounds","深色背景")),("light",t("Light backgrounds","浅色背景"))):
             base=self.asset("brand/symbol-on-"+surface)
-            symbols.append(f'<div class="symbol-tile"><div class="symbol-swatch {surface}"><img width="108" height="108" src="{base}.svg" alt="{label}"></div><strong>{label}</strong><div><a download href="{base}.svg">SVG</a><a download href="{base}.png">PNG · 512 px</a></div></div>')
-        brand=f'''<section id="brand"><h2>{pages[5][1]}</h2><p>{t("The orbital hourglass is the text-free website symbol. Both variants have transparent backgrounds.","轨道环绕沙漏，中心星连接两道曲线。官网纯图案标识提供透明背景的深浅两款。")}</p><div class="symbol-tiles">{"".join(symbols)}</div><a class="text-link" href="{TREE}/assets/brand">{t("Open the original brand assets","查看原版品牌素材")}{icon("external")}</a></section>'''
+            symbols.append(f'<div class="symbol-tile"><div class="symbol-swatch {surface}"><img width="108" height="108" src="{base}.svg?v=original-a" alt="{label}"></div><strong>{label}</strong><div><a download href="{base}.svg?v=original-a">SVG</a><a download href="{base}.png?v=original-a">PNG · 512 px</a></div></div>')
+        brand=f'''<section id="brand"><h2>{pages[5][1]}</h2><p>{t("The A-shaped emblem comes directly from the left side of the official Aevotum logo. Download the transparent symbol for either background.","从 Aevotum 官方横版 Logo 左侧直接提取 A 形徽记。下载适用于深色或浅色背景的透明图案。")}</p><div class="symbol-tiles">{"".join(symbols)}</div><a class="text-link" href="{TREE}/assets/brand">{t("Open the original brand assets","查看原版品牌素材")}{icon("external")}</a></section>'''
         return head+f'<div class="wrap docs-layout"><aside><nav aria-label="{t("On this page","本页目录")}"><span class="micro">{t("On this page","本页目录")}</span>{menu}</nav></aside><div class="guide">{quick}{trust}{sdk}{extra}{workflow}{brand}</div></div>'
 
     def html(self):
@@ -239,7 +239,7 @@ class Page:
 <title>{title}</title><meta name="description" content="{desc}"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="theme-color" content="#101110">
 <link rel="canonical" href="{url(self.lang)}"><link rel="alternate" hreflang="en" href="{url("en")}"><link rel="alternate" hreflang="zh-CN" href="{url("zh")}"><link rel="alternate" hreflang="x-default" href="{url("en")}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aevotum"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url(self.lang)}"><meta property="og:image" content="{PROJECT["site_url"]}assets/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{self.asset("mark.svg")}" type="image/svg+xml"><link rel="preload" href="{self.asset("fonts/dm-sans.woff2")}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.asset("site.css")}"><link rel="stylesheet" href="{self.asset("motion/motion.css")}"><link rel="stylesheet" href="{self.asset("protocol.css")}"><script type="module" src="{self.asset("motion/motion.js")}"></script><script>document.documentElement.classList.add('js','m-enter')</script><script defer src="{self.asset("site.js")}"></script>{moments}</head>
+<link rel="icon" href="{self.asset("mark.svg")}?v=original-a" type="image/svg+xml"><link rel="icon" media="(prefers-color-scheme: dark)" href="{self.asset("brand/symbol-on-dark.svg")}?v=original-a" type="image/svg+xml"><link rel="preload" href="{self.asset("fonts/dm-sans.woff2")}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.asset("site.css")}"><link rel="stylesheet" href="{self.asset("motion/motion.css")}"><link rel="stylesheet" href="{self.asset("protocol.css")}"><script type="module" src="{self.asset("motion/motion.js")}"></script><script>document.documentElement.classList.add('js','m-enter')</script><script defer src="{self.asset("site.js")}"></script>{moments}</head>
 <body data-page="{self.name}">{self.header()}<main id="main" tabindex="-1">{main}</main>{self.footer()}</body></html>'''
 
 

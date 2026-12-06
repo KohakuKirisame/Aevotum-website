@@ -1,9 +1,11 @@
 """Verify the Pages artifact, language pairs, links and published demo fields."""
 from collections import Counter
 from html.parser import HTMLParser
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree as ET
 
 from build import OUT, PAGES, PROJECT, directory
 
@@ -35,7 +37,21 @@ class HTML(HTMLParser):
                 self.references.append(a[attr])
 
 
+def check_symbols():
+    # Fingerprints of the exact left-hand groups in the public horizontal logo masters.
+    expected = {'dark': 'a0f3e07f93fcd193d6fcaf98918448ddc0ff62975fd4f59f90dc0b0dcf134a37', 'light': '6310f267de71c8baa23b7eb4da3d702987e6547369bd0288de71510fbc32a4aa'}
+    for surface, fingerprint in expected.items():
+        svg = (OUT / "assets" / "brand" / f"symbol-on-{surface}.svg").read_text()
+        root = ET.fromstring(svg)
+        assert root.get("viewBox") == "0 0 360 360"
+        assert [node.tag.split("}")[-1] for node in root] == ["title", "g"]
+        group = svg[svg.index("<g "):svg.rindex("</g>") + 4]
+        assert hashlib.sha256(group.encode()).hexdigest() == fingerprint, surface
+    assert (OUT / "assets/mark.svg").read_bytes() == (OUT / "assets/brand/symbol-on-light.svg").read_bytes()
+
+
 def check():
+    check_symbols()
     html = {}
     base = PROJECT["site_url"]
     for lang in ("en", "zh"):
