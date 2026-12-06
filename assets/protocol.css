@@ -95,6 +95,59 @@
 .protocol.is-live .mo-pc__step {
   padding-block: 7px;
 }
+/* The stacked chapters keep all report fields, with the verdict on one line. */
+.protocol:not(.is-live) {
+  display: grid;
+  align-content: center;
+}
+.protocol:not(.is-live) .mo-pc__grid {
+  padding-block: calc(var(--mast) + 16px) clamp(28px, 4svh, 52px);
+}
+.protocol:not(.is-live) .report-head {
+  padding: 9px 16px;
+}
+.protocol:not(.is-live) .report-body {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 8px;
+  padding: 11px 16px 13px;
+}
+.protocol:not(.is-live) .stamp {
+  position: static;
+  width: 26px;
+  height: 26px;
+}
+.protocol:not(.is-live) .stamp .icon {
+  width: 16px;
+  height: 16px;
+}
+.protocol:not(.is-live) .report-body > .micro {
+  margin: 0;
+}
+.protocol:not(.is-live) .result-title {
+  font-size: clamp(34px, 4vw, 46px);
+}
+.protocol:not(.is-live) .report-body dl {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.protocol:not(.is-live) .report-body dl div {
+  padding-block: 5px;
+}
+@media (max-width: 639px) {
+  .protocol:not(.is-live) > .mo-pc__grid {
+    min-height: 200svh;
+    grid-template-rows: 1fr;
+  }
+  .protocol:not(.is-live) .mo-pc__text {
+    align-self: stretch;
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .protocol:not(.is-live) .mo-pc__steps {
+    align-content: space-between;
+  }
+}
 .footer.closing {
   min-height: 100svh;
   display: flex;
@@ -110,6 +163,7 @@
 }
 .target-grid {
   width: 100%;
+  margin-top: 20px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
@@ -322,9 +376,6 @@ body:not([data-page="home"]) main {
     gap: 24px;
     align-content: center;
     align-items: start;
-  }
-  .hero-copy {
-    padding-top: clamp(22px, 3vw, 46px);
   }
   .sculpture {
     align-self: start;

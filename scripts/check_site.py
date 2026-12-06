@@ -1,9 +1,11 @@
 """Verify the Pages artifact, language pairs, links and published demo fields."""
+from base64 import b64decode
 from collections import Counter
 from html.parser import HTMLParser
 import hashlib
 import json
 from pathlib import Path
+import re
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
@@ -19,9 +21,18 @@ class HTML(HTMLParser):
         self.canonical = None
         self.lang = ""
         self.h1 = 0
+        self.in_header = False
+        self.in_brand_link = False
+        self.header_symbols = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "header":
+            self.in_header = True
+        elif tag == "a" and self.in_header:
+            self.in_brand_link = "brand" in a.get("class", "").split()
+        elif tag == "img" and self.in_brand_link:
+            self.header_symbols.append(a["src"])
         if "id" in a:
             self.ids[a["id"]] += 1
         if tag == "html":
@@ -35,6 +46,12 @@ class HTML(HTMLParser):
         for attr in ("src", "href"):
             if attr in a:
                 self.references.append(a[attr])
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_brand_link = False
+        if tag == "header":
+            self.in_header = False
 
 
 def check_symbols():
@@ -52,6 +69,7 @@ def check_symbols():
 
 def check():
     check_symbols()
+    approved_symbol = (OUT / "assets/brand/symbol-on-dark.svg").read_bytes()
     html = {}
     base = PROJECT["site_url"]
     for lang in ("en", "zh"):
@@ -61,6 +79,10 @@ def check():
             doc.feed(path.read_text())
             assert doc.lang == ("en" if lang == "en" else "zh-CN"), path
             assert doc.h1 == 1 and all(n == 1 for n in doc.ids.values()), path
+            assert len(doc.header_symbols) == 1, (path, "missing or duplicate navigation symbol")
+            mime, _, encoded = doc.header_symbols[0].partition(",")
+            assert mime == "data:image/svg+xml;base64", (path, "navigation symbol must ship with the page")
+            assert b64decode(encoded, validate=True) == approved_symbol, (path, "navigation symbol differs from the official crop")
             urls = {
                 name: base + (directory(code, route) + "/").lstrip("/")
                 for name, code in (("en", "en"), ("zh-CN", "zh"), ("x-default", "en"))
@@ -68,8 +90,11 @@ def check():
             assert doc.alternates == urls and doc.canonical == urls[doc.lang], path
             html[path.resolve()] = doc
     root = OUT.resolve()
+    navigation_versions = set()
     for path, doc in html.items():
         for ref in doc.references:
+            if ref == doc.header_symbols[0]:
+                continue
             u = urlsplit(ref)
             if u.scheme or u.netloc:
                 assert u.scheme == "https", ref
@@ -79,8 +104,12 @@ def check():
             if dest.is_dir():
                 dest /= "index.html"
             assert dest.is_relative_to(root) and dest.is_file(), (path, ref)
+            if u.path and dest in html:
+                assert re.fullmatch(r"v=[0-9a-f]{12}", u.query), (path, "unversioned page link", ref)
+                navigation_versions.add(u.query)
             if u.fragment:
                 assert dest in html and u.fragment in html[dest].ids, (path, ref)
+    assert len(navigation_versions) == 1, ("mixed navigation versions", navigation_versions)
     common = {"site.css","site.js","mark.svg","continuity.svg","share.png","reports/matched.json","reports/mismatched.json",
               "fonts/dm-sans.woff2","fonts/dm-sans-OFL.txt","fonts/instrument-serif-italic.woff2","fonts/instrument-serif-italic-OFL.txt"}
     common.update({

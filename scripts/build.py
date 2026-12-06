@@ -1,6 +1,8 @@
 """Build the English and Chinese project site with Python's standard library."""
+from base64 import b64encode
 from datetime import date
 from html import escape
+import hashlib
 import json
 from pathlib import Path
 import posixpath
@@ -11,6 +13,16 @@ from engraving import render, traces
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
+NAV_VERSION_TOKEN = "__aevotum_site_version__"
+NAV_SYMBOL = "data:image/svg+xml;base64," + b64encode(
+    (ROOT / "assets/brand/symbol-on-dark.svg").read_bytes()
+).decode("ascii")
+STYLE_VERSIONS = {
+    name: hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:12]
+    for name in ("site.css", "protocol.css")
+}
+
+
 def read_data(name):
     return json.loads((ROOT / "content" / (name + ".json")).read_text())
 
@@ -86,17 +98,20 @@ class Page:
     def href(self, page, lang=None):
         target = directory(lang or self.lang, page) or "."
         route = posixpath.relpath(target, self.dir or ".")
-        return "./" if route == "." else route + "/"
+        return f"{route}/?v={NAV_VERSION_TOKEN}"
 
     def asset(self, path):
         return posixpath.relpath("assets/" + path, self.dir or ".")
+
+    def stylesheet(self, name):
+        return f"{self.asset(name)}?v={STYLE_VERSIONS[name]}"
 
     def label(self, name):
         return self.t(*LABELS[name])
 
     def brand(self, symbol=False):
         if symbol:
-            return f'<a class="brand symbol-brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img width="50" height="50" src="{self.asset("brand/symbol-on-dark.svg")}?v=original-a" alt="Aevotum"></a>'
+            return f'<a class="brand symbol-brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img width="50" height="50" src="{NAV_SYMBOL}" alt="Aevotum"></a>'
         return f'<a class="brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img class="brand-lockup" width="180" height="49" src="{self.asset("aevotum-logo-dark.svg")}" alt="Aevotum"></a>'
 
     def header(self):
@@ -232,14 +247,15 @@ class Page:
               "docs":t("Build Aevotum, replay recovery evidence and use the offline Rust SDK.","构建 Aevotum、重放恢复证据，接入离线 Rust SDK。")}[self.name]
         url=lambda lang:urljoin(PROJECT["site_url"],(directory(lang,self.name)+"/").lstrip("/"))
         main=getattr(self,self.name)()
-        moments = f'<script type="module" src="{self.asset("moments/moments.js")}"></script>' if self.name == "home" else ""
+        moments = (f'<link rel="stylesheet" href="{self.asset("moments/pinned-chapters/moment.css")}">'
+                   f'<script type="module" src="{self.asset("moments/moments.js")}"></script>') if self.name == "home" else ""
         return f'''<!doctype html>
 <html lang="{t("en","zh-CN")}" data-type="software" data-radius="sharp" data-motion="on"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title><meta name="description" content="{desc}"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="theme-color" content="#101110">
 <link rel="canonical" href="{url(self.lang)}"><link rel="alternate" hreflang="en" href="{url("en")}"><link rel="alternate" hreflang="zh-CN" href="{url("zh")}"><link rel="alternate" hreflang="x-default" href="{url("en")}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aevotum"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url(self.lang)}"><meta property="og:image" content="{PROJECT["site_url"]}assets/share.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{self.asset("mark.svg")}?v=original-a" type="image/svg+xml"><link rel="icon" media="(prefers-color-scheme: dark)" href="{self.asset("brand/symbol-on-dark.svg")}?v=original-a" type="image/svg+xml"><link rel="preload" href="{self.asset("fonts/dm-sans.woff2")}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.asset("site.css")}"><link rel="stylesheet" href="{self.asset("motion/motion.css")}"><link rel="stylesheet" href="{self.asset("protocol.css")}"><script type="module" src="{self.asset("motion/motion.js")}"></script><script>document.documentElement.classList.add('js','m-enter')</script><script defer src="{self.asset("site.js")}"></script>{moments}</head>
+<link rel="icon" href="{self.asset("mark.svg")}?v=original-a" type="image/svg+xml"><link rel="icon" media="(prefers-color-scheme: dark)" href="{self.asset("brand/symbol-on-dark.svg")}?v=original-a" type="image/svg+xml"><link rel="preload" href="{self.asset("fonts/dm-sans.woff2")}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.stylesheet("site.css")}"><link rel="stylesheet" href="{self.asset("motion/motion.css")}"><link rel="stylesheet" href="{self.stylesheet("protocol.css")}"><script type="module" src="{self.asset("motion/motion.js")}"></script><script>document.documentElement.classList.add('js','m-enter')</script><script defer src="{self.asset("site.js")}"></script>{moments}</head>
 <body data-page="{self.name}">{self.header()}<main id="main" tabindex="-1">{main}</main>{self.footer()}</body></html>'''
 
 
@@ -251,14 +267,19 @@ def build():
     for name in ("matched","mismatched"):
         shutil.copyfile(ROOT/"content"/(name+".json"),reports/(name+".json"))
     (OUT/"assets"/"continuity.svg").write_text(render())
-    urls=[]
+    pages = {}
     for lang in ("en","zh"):
         for name in PAGES:
             page=Page(lang,name)
-            folder=OUT/page.dir
-            folder.mkdir(parents=True,exist_ok=True)
-            (folder/"index.html").write_text(page.html())
-            urls.append(urljoin(PROJECT["site_url"],(page.dir+"/").lstrip("/")))
+            pages[page.dir] = page.html()
+    # Navigation from any freshly loaded page should select this release in the Pages cache.
+    version = hashlib.sha256("\0".join(pages.values()).encode()).hexdigest()[:12]
+    urls = []
+    for route, html in pages.items():
+        folder = OUT / route
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "index.html").write_text(html.replace(NAV_VERSION_TOKEN, version))
+        urls.append(urljoin(PROJECT["site_url"], (route + "/").lstrip("/")))
     (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+u+"</loc></url>" for u in urls)+"</urlset>")
     (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+PROJECT["site_url"]+"sitemap.xml\n")
     (OUT/".nojekyll").touch()

@@ -516,7 +516,7 @@ html[data-motion="off"] .orb-spin {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   border-top: 1px solid var(--line);
-  padding: 25px 0 30px;
+  padding: 15px 0 28px;
 }
 .hero-facts > div,
 .hero-facts > a {
@@ -754,7 +754,7 @@ dd {
   padding-block: 70px;
 }
 .target-wrap h2 {
-  margin: 20px 0;
+  margin: 0 0 20px;
   font-size: clamp(54px, 9vw, 148px);
   font-weight: 450;
   letter-spacing: -0.075em;
