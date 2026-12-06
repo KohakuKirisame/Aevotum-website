@@ -1460,6 +1460,9 @@ dd {
   .hero h1 {
     font-size: 38px;
   }
+  [lang="zh-CN"] .hero h1 em {
+    font-size: min(1em, 11vw);
+  }
   .hero-facts strong {
     font-size: 14px;
   }
