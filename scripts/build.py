@@ -1,0 +1,269 @@
+"""Build the English and Chinese project site with Python's standard library."""
+from datetime import date
+from html import escape
+import json
+from pathlib import Path
+import posixpath
+import shutil
+from urllib.parse import urljoin
+
+from engraving import render, traces
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "dist"
+def read_data(name):
+    return json.loads((ROOT / "content" / (name + ".json")).read_text())
+
+PROJECT = read_data("project")
+DEMO = read_data("demo")
+REPORTS = [read_data("matched"), read_data("mismatched")]
+TARGET = date.fromisoformat(PROJECT["testnet_target"])
+CORE = PROJECT["software"]
+PIN = PROJECT["checkpoint"]
+TREE = CORE + "/tree/" + PIN
+BLOB = CORE + "/blob/" + PIN + "/"
+REFERENCE = BLOB + "crates/sdk/README.md"
+PAGES = ("home", "progress", "demo", "docs")
+LABELS = {
+    "home": ("Overview", "概览"), "progress": ("Progress", "进度"),
+    "demo": ("Demo", "演示"), "docs": ("Docs", "文档"),
+}
+ICONS = {
+    "arrow": '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+    "external": '<path d="M6 18 18 6M7 6h11v11"/>',
+    "play": '<path d="m8 5 11 7-11 7Z"/>',
+    "pause": '<path d="M8 5v14m8-14v14"/>',
+    "copy": '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/>',
+    "check": '<path d="m4 12 5 5L20 6"/>',
+    "book": '<path d="M3 5.5c4.5-1.6 6.5-1.1 9 1 2.5-2.1 4.5-2.6 9-1v13c-4-1.3-6.5-.7-9 1.5-2.5-2.2-5-2.8-9-1.5Zm9 1v13"/>',
+    "github": '<path fill="currentColor" stroke="none" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.28.94.1-.73.39-1.22.71-1.5-2.5-.28-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.01-.12-.29-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.16a10.7 10.7 0 0 1 5.59 0c2.13-1.46 3.07-1.16 3.07-1.16.61 1.55.23 2.69.12 2.98.72.78 1.15 1.78 1.15 3.01 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+    "clock": '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
+}
+
+
+def icon(name):
+    return f'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{ICONS[name]}</svg>'
+
+
+def directory(lang, page):
+    return "/".join(x for x in ("zh" if lang == "zh" else "", page if page != "home" else "") if x)
+
+
+def action(url, label, glyph="arrow", kind="primary"):
+    return f'<a class="button {kind}" href="{url}">{label}{icon(glyph)}</a>'
+
+
+def eyebrow(text):
+    return f'<p class="eyebrow"><span class="rule"></span>{text}</p>'
+
+
+def paint_orbits():
+    return '''<svg class="orbit-map" viewBox="0 0 760 600" aria-hidden="true">
+<g transform="translate(383 303) rotate(-25) scale(1 .60)" fill="none">
+<circle r="321" stroke="#887454" stroke-opacity=".5" stroke-dasharray="2 6"/>
+<circle r="332" stroke="#b09a77" stroke-opacity=".33"/>
+<g class="orb-spin"><circle cx="332" r="5" fill="#edce95"/><path d="M305 0h18" stroke="#edce95"/></g></g>
+<g transform="translate(384 302) rotate(37) scale(1 .64)" fill="none"><circle r="312" stroke="#a27988" stroke-opacity=".29" stroke-dasharray="18 3 2 4"/><g class="orb-spin reverse"><circle cx="312" r="3.6" fill="#dda3b3"/></g></g>
+<g fill="none" stroke="#e9cdaa" opacity=".72"><path d="M102 164h11m-5.5-5.5v11m540 260h13m-6.5-6.5v13"/></g></svg>'''
+
+
+class Page:
+    def __init__(self, lang, name):
+        self.lang = lang
+        self.name = name
+        self.dir = directory(lang, name)
+
+    def t(self, en, zh):
+        return zh if self.lang == "zh" else en
+
+    def target_date(self, short=False):
+        if self.lang == "zh":
+            return f"{TARGET.year} 年 {TARGET.month} 月 {TARGET.day} 日"
+        month = TARGET.strftime("%b" if short else "%B")
+        return f"{TARGET.day:02} {month} {TARGET.year}" if short else f"{month} {TARGET.day}, {TARGET.year}"
+
+    def href(self, page, lang=None):
+        target = directory(lang or self.lang, page) or "."
+        route = posixpath.relpath(target, self.dir or ".")
+        return "./" if route == "." else route + "/"
+
+    def asset(self, path):
+        return posixpath.relpath("assets/" + path, self.dir or ".")
+
+    def label(self, name):
+        return self.t(*LABELS[name])
+
+    def brand(self, symbol=False):
+        if symbol:
+            return f'<a class="brand symbol-brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img width="50" height="50" src="{self.asset("brand/symbol-on-dark.svg")}" alt="Aevotum"></a>'
+        return f'<a class="brand" href="{self.href("home")}" aria-label="{self.t("Aevotum home","Aevotum 首页")}"><img class="brand-lockup" width="180" height="49" src="{self.asset("aevotum-logo-dark.svg")}" alt="Aevotum"></a>'
+
+    def header(self):
+        t = self.t
+        items=[]
+        for key in PAGES:
+            current=' aria-current="page"' if key==self.name else ""
+            items.append(f'<a href="{self.href(key)}"{current}>{self.label(key)}</a>')
+        counterpart = "en" if self.lang == "zh" else "zh"
+        return f'''<header class="nav mast"><div class="wrap bar">
+<a class="skip" href="#main">{t("Skip to content","跳到正文")}</a>{self.brand(symbol=True)}
+<nav id="site-nav" class="nav-links" aria-label="{t("Main navigation","主导航")}">{"".join(items)}</nav>
+<div class="tools"><a class="language" data-language href="{self.href(self.name,counterpart)}" lang="{t("zh-CN","en")}" hreflang="{t("zh-CN","en")}" aria-label="{t("切换到简体中文","Switch to English")}">{icon("globe")}<span>{t("中文","EN")}</span></a>
+<a class="git-link" href="{CORE}" aria-label="{t("Aevotum on GitHub","在 GitHub 上查看 Aevotum")}">{icon("github")}<span>GitHub</span>{icon("external")}</a>
+<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{t("Navigation menu","导航菜单")}"><span></span><span></span></button></div>
+</div></header>'''
+
+    def footer(self):
+        t=self.t
+        closing = " closing" if self.name == "home" else ""
+        milestone = self.home_target() if self.name == "home" else ""
+        return f'''<footer class="footer{closing}"><div class="wrap footer-layout">{milestone}<div class="foot"><div>{self.brand()}<p>{t("Post-quantum authorization in Rust.","以 Rust 构建后量子授权协议。")}</p></div>
+<nav aria-label="{t("Project links","项目链接")}"><a href="{self.href("progress")}">{t("Development progress","开发进度")}</a><a href="{self.href("docs")}">{t("Documentation","使用文档")}</a><a href="{CORE}/issues">{t("Give feedback","提交反馈")}{icon("external")}</a></nav>
+<div class="legal"><span>© 2026 Aevotum</span><a href="{BLOB}LICENSE">Apache-2.0</a><a href="{PROJECT["website_repo"]}">{t("Website source","官网源码")}{icon("external")}</a></div></div></div></footer>'''
+
+    def page_head(self, label, title, lead):
+        return f'<div class="wrap inner-head">{eyebrow(label)}<h1>{title}</h1><p class="lead">{lead}</p></div>'
+
+    def code(self, command, title="shell"):
+        t=self.t
+        return f'''<div class="codebox"><div class="codebar"><span>{title}</span><button type="button" class="copy" data-copy data-copied="{t("Copied","已复制")}" data-error="{t("Select code to copy","请选中命令复制")}">{icon("copy")}<span>{t("Copy","复制")}</span></button></div><pre><code>{escape(command)}</code></pre></div>'''
+
+    def home(self):
+        t=self.t
+        hero=f'''<section class="hero" id="overview" data-enter><div class="wrap hero-wrap"><div class="hero-main hero-text">
+<div class="hero-copy"><h1><span class="signal"><i></i>{t("Aevotum · Post-quantum authorization","Aevotum 时誓 · 后量子授权协议")}</span><span class="hero-first">{t("Change your keys.","密钥可以换。")}</span><em>{t("Keep your proof.","证据留在你手里。")}</em></h1>
+<p class="hero-lead">{t("Take control back with post-quantum recovery. Then hand someone the evidence to verify the whole history offline.","用后量子签名重新掌握账户控制权。把证据交给另一人，让对方离线核验整段恢复历史。")}</p>
+<div class="actions">{action(self.href("demo"),t("Explore the demo","体验恢复演示"))}{action(self.href("docs"),t("Read the docs","阅读文档"),"book","secondary")}</div></div>
+<div class="sculpture"><div class="art-layer orbit-layer">{paint_orbits()}</div><div class="art-layer knot-layer"><div class="engraving"><img class="knot" width="760" height="600" src="{self.asset("continuity.svg")}" alt="" fetchpriority="high">{traces()}</div></div>
+<button type="button" data-motion-toggle class="motion-button" aria-pressed="false" data-pause="{t("Pause animation","暂停动画")}" data-play="{t("Resume animation","继续动画")}" aria-label="{t("Pause animation","暂停动画")}">{icon("pause")}{icon("play")}</button></div></div>
+<div class="hero-facts"><div><span class="micro">{t("Execution profile","执行环境")}</span><strong><i class="state-dot"></i>{t("N0 research preview","N0 本地研究预览")}</strong></div><div><span class="micro">{t("Recovery policy","恢复策略")}</span><strong>{t("2 of 3 members","三名成员，两名授权")}</strong></div><div class="fact-link"><a href="{self.href("progress")}#testnet"><span class="micro">{t("Testnet target","测试网目标日期")}</span><strong><time datetime="{PROJECT["testnet_target"]}">{self.target_date(short=True)}</time>{icon("arrow")}</strong></a></div></div></div></section>'''
+        stages=[
+            (t("Authorize","授权"),t("Every required signature counts.","每一份必需签名都要过关。"),t("A recovery member supplies both ML-DSA-65 and SLH-DSA-SHA2-192s. The policy counts distinct members only after both signatures pass.","每名恢复成员同时提交 ML-DSA-65 与 SLH-DSA-SHA2-192s。两份签名都通过，这名成员才计一票。")),
+            (t("Recover","恢复"),t("Freeze the next set of keys.","锁定下一代密钥。"),t("Two of three members authorize the recovery. Once accepted, the next authority is fixed through a 20-height waiting period.","三名成员中的两名授权发起恢复。请求获准后，下一代权限被锁定，经过 20 个本地高度即可完成交接。")),
+            (t("Replay","重放"),t("Give the recipient the last word.","把最终核对交给接收方。"),t("Replay every event against a trusted genesis and an independently saved endpoint. The report tells the recipient how far the history holds.","从可信创世锚重放每个事件，再比对接收方独立保存的终点。报告会指出这段历史核验到了哪里。")),
+        ]
+        rep = REPORTS[0]
+        views = [
+            ("signatures", "passed", [("suite", "ML-DSA-65"), ("suite", "SLH-DSA-SHA2-192s"), ("successful_signature_checks", rep["successful_signature_checks"])]),
+            ("authorization", "passed", [("recovery_threshold", "2 / 3"), ("accepted_operations", rep["accepted_operations"]), ("rejected_operations", rep["rejected_operations"])]),
+            ("outcome", rep["outcome"], [("execution_profile", "local"), ("as_of_height", rep["as_of_height"]), ("latest_state", rep["latest_state"])]),
+        ]
+        steps = []
+        for (label, title, body), (field, value, facts) in zip(stages, views):
+            data = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in facts)
+            figure = f'''<figure class="mo-pc__visual"><div class="report-shell app-frame"><div class="report-head"><span class="micro">AEVOTUM / CLI</span><span class="file-tab">local-replay-v1</span></div><div class="report-body"><div class="stamp">{icon("check")}</div><span class="micro">{field}</span><strong class="result-title">{value}</strong><dl>{data}</dl></div></div></figure>'''
+            steps.append(f'<li class="mo-pc__step"><h3>{label} · {title}</h3><p>{body}</p>{figure}</li>')
+        protocol = f'''<section class="protocol" id="protocol" data-moment="pinned-chapters"><div class="wrap mo-pc__grid"><div class="mo-pc__text">{eyebrow(t("The protocol","协议机制"))}<h2>{t("Who holds the authority?","控制权掌握在谁手里？")}</h2><ol class="mo-pc__steps">{"".join(steps)}</ol><a class="text-link" href="{self.href("demo")}">{t("Inspect the evidence","查看证据报告")}{icon("arrow")}</a></div><div class="mo-pc__visuals"></div></div></section>'''
+        return hero + protocol
+
+    def home_target(self):
+        t = self.t
+        steps = [(t("Local ledger","本地账本"),t("Available now","现已交付")), (t("Public testnet","公开测试网"),t("Target launch","目标上线"))]
+        timeline = ''.join(f'<div><span class="target-node"></span><strong>{name}</strong><small>{state}</small></div>' for name,state in steps)
+        return f'''<div class="target-wrap">{eyebrow(t("Public testnet target","公开测试网目标"))}<div class="target-grid"><div><h2><time datetime="{PROJECT["testnet_target"]}">{TARGET.year}<span>.</span>{TARGET.month:02}<span>.</span>{TARGET.day:02}</time></h2><p>{t("The road to a public network starts with a ledger you can replay today. Follow the engineering checkpoints and the work ahead.","公开网络的起点，是一段今天就能亲自重放的账本历史。查看已交付的能力，跟进上线前的任务。")}</p>{action(self.href("progress"),t("See the roadmap","查看开发路线"))}</div><div class="target-track">{timeline}</div></div></div>'''
+
+    def progress(self):
+        t=self.t
+        head=self.page_head(t("Development progress","开发进度"),t("The road to testnet.","通往测试网。"),t("See what you can run today and what the team is building toward the public testnet.","查看今天可以运行的功能，跟踪公开测试网的筹备工作。"))
+        current=f'''<div class="milestone-panel" id="testnet"><div>{eyebrow(t("Target launch date","目标上线日期"))}<strong><time datetime="{PROJECT["testnet_target"]}">{self.target_date()}</time></strong><p>{t("Planned public testnet. The available software runs the N0 local ledger.","公开测试网处于筹备阶段。当前提供 N0 本地账本软件。")}</p></div><span class="status planned">{t("Planned","计划中")}</span></div>'''
+        completed=[
+            (t("Canonical encoding and signatures","规范编码与后量子签名"),t("Inspect canonical intents and verify both signature families with the Rust SDK.","使用 Rust SDK 检查规范意图，核验两种后量子签名。"),REFERENCE+"#signatures-and-key-material"),
+            (t("Authorization and journal replay","权限核验与日志重放"),t("Run payments and frozen-target recovery. Replay a journal from a trusted genesis in a fresh process.","在本地执行支付与目标冻结的恢复流程，在新进程中从可信创世锚重放日志。"),TREE+"#execute-and-replay-locally"),
+            (t("Offline evidence","离线证据"),t("Export the local history and compare it with a checkpoint saved by the recipient.","导出本地历史，并与接收方独立保存的终点比对。"),self.href("demo")),
+            (t("Security Scanner","安全扫描器"),t("Compare deterministic inventories and inspect four classes of local risk findings.","对比确定性清单，检查四类本地风险观察结果。"),TREE+"#inspect-local-security-observations"),
+            (t("Offline Vault CLI","离线 Vault CLI"),t("Review recovery requests, keep encrypted key backups and exchange signatures between members.","核对恢复请求、加密备份密钥，并在成员之间传递签名。"),BLOB+"crates/vault/README.md"),
+            (t("Integrated recovery walkthrough","四组件恢复演练"),t("Carry a Scanner finding through SDK preparation, two Vault signers, local execution and an offline evidence check.","从 Scanner 的发现出发，经 SDK 准备、两名 Vault 成员签署和本地执行，将恢复结果交给离线核验器。"), TREE+"#run-the-integrated-recovery"),
+        ]
+        pending=[
+            (t("Rust integration checkpoint","Rust 集成检查点"),t("Rebuild the integration from a clean checkout and freeze the verification report contract for downstream tools.","从干净的源码检出重建集成演练，为下游工具冻结可复现的检查点与核验报告格式。")),
+            (t("Read-only Vault Desktop","只读 Vault 桌面端"),t("Inspect a request, replay an evidence bundle and export the report through a native interface.","在原生界面中检查请求、核验证据包并导出报告。")),
+            (t("TypeScript and WebAssembly verifier","TypeScript 与 WebAssembly 核验器"),t("Bring the Rust verification rules to browsers and Node and compare their results with the native SDK.","将 Rust 核验规则带到浏览器和 Node，逐项对照原生 SDK 的结果。")),
+            (t("Public testnet opening","公开测试网开放"),t("Publish network parameters, node setup instructions and a verifiable starting point when the network is ready.","网络就绪时发布网络参数、节点接入说明与可核验的起点。")),
+        ]
+        done=''.join(f'<li><span class="list-icon">{icon("check")}</span><div><h3>{a}</h3><p>{b}</p></div><a class="icon-link" href="{url}" aria-label="{a}">{icon("arrow")}</a></li>' for a,b,url in completed)
+        todo=''.join(f'<li><span class="list-icon open">{icon("clock")}</span><div><h3>{a}</h3><p>{b}</p></div></li>' for a,b in pending)
+        return head+f'''<div class="wrap reading">{current}<section class="reading-section"><div class="reading-title"><h2>{t("Available now","现已交付")}</h2><span class="micro">{PROJECT["checked"]} · <a href="{CORE}/commit/{PIN}">{PIN[:7]}</a></span></div><ul class="ledger-list">{done}</ul><a class="text-link" href="{PROJECT["ci"]}">{t("View the public CI run","查看公开 CI 记录")}{icon("external")}</a></section><section class="reading-section" id="todo"><div class="reading-title"><h2>{t("To do","待办事项")}</h2></div><ul class="ledger-list">{todo}</ul></section></div>'''
+
+    def demo(self):
+        t=self.t
+        head=self.page_head(t("Evidence demo","证据演示"),t("One height changes the verdict.","差一个高度，结论就变。"),t("Explore two real CLI reports from the same synthetic recovery. The journal and the trusted genesis stay fixed. Only the expected height changes.","用同一段合成恢复历史对照两份真实 CLI 报告。账本日志与可信创世锚相同，唯一的变量是预期高度。"))
+        names=[t("Matching endpoint","终点匹配"),t("Different height","高度不符")]
+        chips=[f'<a class="case-tab" href="#{key}" data-case="{key}"><span class="case-dot"></span>{names[i]}</a>' for i,key in enumerate(("matched","mismatched"))]
+        panels=[]
+        for i,key in enumerate(("matched","mismatched")):
+            r=REPORTS[i]
+            rows=''.join(f'<li><span>{escape(k)}</span><strong class="{v}">{escape(v)}</strong></li>' for k,v in r["checks"].items())
+            label=t("History verified","历史核验通过") if i==0 else t("Endpoint rejected","终点比对失败")
+            detail=t("The receiver’s endpoint matches the replayed history through height 31.","重放至高度 31，接收方保存的终点与历史一致。") if i==0 else t("Replay completes, then the expected height of 32 fails the endpoint check.","历史重放完成，预期高度 32 在终点检查时被拒绝。")
+            status=r["error"]["code"] if i else r["outcome"]
+            ep=DEMO["recorded_endpoint"] if i==0 else DEMO["different_endpoint"]
+            argv="./target/debug/aevotum evidence verify \\"+"\n  .local/evidence-demo/recovery.evidence \\"+"\n  "+DEMO["trusted_genesis"]+" \\"+"\n  "+ep
+            panels.append(f'''<article class="demo-panel" id="{key}" data-report="{key}"><div class="panel-top"><span class="micro">local-replay-v1</span><span class="status {"bad" if i else "ok"}">{r["outcome"]}</span></div><div class="verdict-grid"><div><h2>{label}</h2><p>{detail}</p><code class="verdict-code">{status}</code><dl class="small-dl"><div><dt>{t("Expected height","预期高度")}</dt><dd>{ep.split(":")[1]}</dd></div><div><dt>{t("Events","事件数")}</dt><dd>{ep.split(":")[0]}</dd></div><div><dt>{t("CLI exit code","CLI 退出码")}</dt><dd>{2 if i else 0}</dd></div></dl></div><ul class="checks">{rows}</ul></div><details class="run-command"><summary>{t("Show the verification command","展开核验命令")}</summary>{self.code(argv)}</details><a class="text-link" download href="{self.asset("reports/"+key+".json")}">{t("Download CLI report","下载 CLI 报告")}{icon("arrow")}</a></article>''')
+        return head+f'''<div class="wrap reading"><div class="case-choose">{"".join(chips)}</div>{"".join(panels)}<section class="reading-section narrow"><h2>{t("Reproduce the result","亲自重现结果")}</h2><p>{t("The switch displays captured CLI output. Run the same verifier on your machine with the public fixtures and the producer’s separately recorded endpoint.","切换选项可查看已记录的 CLI 输出。用公开样例和生成方另行保存的终点，在本机运行同一核验器。")}</p>{self.code("python3 scripts/evidence_demo.py --output .local/evidence-demo")}<p>{t("Start in the pinned source checkout with the toolchain installed. Use a new output directory for each run. Each report describes historical local execution. Network finality and the latest network state are outside this recording.","请在已安装工具链的固定版本源码目录中运行，每次指定新的输出目录。报告描述指定终点的本地历史。网络状态和最终性由网络另行确认。")}</p>{action(self.href("docs")+"#quickstart",t("Open the quickstart","打开快速入门"))}<p class="reference"><a href="{CORE}/commit/{DEMO["source"]}">{t("Capture source","演示源码")} · {DEMO["source"][:7]}</a></p></section></div>'''
+
+    def docs(self):
+        t=self.t
+        head=self.page_head(t("Developer documentation","开发者文档"),t("Run your first recovery.","跑通你的第一次恢复。"),t("Build the pinned Rust tools, replay a public fixture and carry the verifier into your own application.","构建固定版本的 Rust 工具，重放公开样例，再把核验器接入自己的应用。"))
+        pages=[("quickstart",t("Quickstart","快速入门")),("trust",t("Trust inputs","信任输入")),("sdk",t("Rust SDK","Rust SDK")),("tools",t("Scanner and Vault","Scanner 与 Vault")),("walkthrough",t("Integrated recovery","四组件演练")),("brand",t("Brand assets","品牌标识"))]
+        menu=''.join(f'<a href="#{key}">{label}</a>' for key,label in pages)
+        checkout=f"git clone {CORE}.git\ncd Aevotum\ngit checkout --detach {PIN}\npython3 scripts/bootstrap.py"
+        quick=f'''<section id="quickstart"><h2>{pages[0][1]}</h2><p>{t("Use Python 3.11 or later, Git and a native linker on macOS or glibc Linux (ARM64 or x86-64). The bootstrap downloads the pinned Rust toolchain into the checkout.","准备 Python 3.11 或以上、Git 和原生链接器。启动脚本支持 macOS 及 glibc Linux 的 ARM64 和 x86-64，将固定版本的 Rust 工具链下载到当前检出目录。")}</p>{self.code(checkout)}<p>{t("Generate the recovery and pre-freeze histories in a new directory, then inspect the first verification report.","在新目录中生成正常恢复与冻结前支出两段历史，再打开第一份核验报告。")}</p>{self.code("python3 scripts/evidence_demo.py --output .local/evidence-demo\npython3 -m json.tool .local/evidence-demo/recovery-verified.json")}<p>{t("Look for outcome = verified and as_of_height = 31 in the recovery report.","在正常恢复报告中查找 outcome = verified 和 as_of_height = 31。")}</p><a class="text-link" href="{self.href("demo")}">{t("Compare the recorded reports","对照记录的两份报告")}{icon("arrow")}</a></section>'''
+        trust=f'''<section id="trust"><h2>{pages[1][1]}</h2><dl class="guide-dl"><div><dt>{t("Trusted genesis","可信创世锚")}</dt><dd>{t("The genesis digest identifies the starting state you intend to trust. Obtain it from your trusted record.","创世摘要标识你认可的起始状态，从可信记录中取得。")}</dd></div><div><dt>{t("Expected endpoint","期望终点")}</dt><dd>{t("Save the event count, height and execution digest independently of the received bundle. Together they identify the history you expect.","独立于收到的证据包保存事件数、高度和执行摘要，三者共同标识预期历史。")}</dd></div><div><dt>{t("Local report","本地报告")}</dt><dd>{t("Replay checks the entire bounded history through that endpoint. The report records latest_state=not_established and distributed_finality=not_applicable.","核验器将完整的有界历史重放至该终点。报告标记 latest_state=not_established 和 distributed_finality=not_applicable。")}</dd></div></dl></section>'''
+        sdk=f'''<section id="sdk"><h2>{pages[2][1]}</h2><p>{t("Use a local path dependency from a neighboring application. The default verify feature brings in policy and evidence verification without node, network or database dependencies.","从相邻的应用目录通过本地路径使用 SDK。默认 verify 功能提供策略与证据核验，依赖范围排除节点、网络和数据库。")}</p>{self.code('[dependencies]\naevotum-sdk = { path = "../Aevotum/crates/sdk" }',"Cargo.toml")}<p>{t("Run the complete Rust consumer example from the Aevotum checkout.","在 Aevotum 源码目录运行完整的 Rust 接入示例。")}</p>{self.code("python3 scripts/dev.py cargo run --locked -p aevotum-sdk --example evidence")}<a class="text-link" href="{REFERENCE}">{t("Read the SDK reference (English)","查看 SDK 参考手册（英文）")}{icon("external")}</a></section>'''
+        extra=f'''<section id="tools"><h2>{pages[3][1]}</h2><p>{t("Compare local security inventories with Scanner. Then use Vault to review a synthetic request, exchange offline signatures and submit a recovery.","用 Scanner 对照本地安全清单，再用 Vault 审阅合成请求、交换离线签名并提交恢复。")}</p>{self.code("python3 scripts/scanner_demo.py --output .local/scanner-demo\npython3 scripts/vault_demo.py --output .local/vault-demo")}<p>{t("Both scripts write to new directories. The Vault walkthrough uses public synthetic keys and simulates separate signers on one machine.","两个脚本都写入新目录。Vault 演练使用公开合成密钥，在同一台机器上模拟不同签署人。")}</p><a class="text-link" href="{BLOB}crates/vault/README.md">{t("Read the Vault CLI guide (English)","查看 Vault CLI 指南（英文）")}{icon("external")}</a></section>'''
+        workflow=f'''<section id="walkthrough"><h2>{pages[4][1]}</h2><p>{t("On macOS or Linux, take a synthetic account from a Scanner finding through two-member Vault authorization to a replayed ledger and an offline evidence report.","在 macOS 或 Linux 上，从 Scanner 对合成账户的发现出发，经过两名 Vault 成员授权，最终得到可重放的账本和离线证据报告。")}</p>{self.code("python3 scripts/demo_recovery.py --output .local/integrated-recovery")}<a class="text-link" href="{TREE}#run-the-integrated-recovery">{t("Inspect the integration walkthrough (English)","查看集成演练说明（英文）")}{icon("external")}</a></section>'''
+        symbols=[]
+        for surface, label in (("dark",t("Dark backgrounds","深色背景")),("light",t("Light backgrounds","浅色背景"))):
+            base=self.asset("brand/symbol-on-"+surface)
+            symbols.append(f'<div class="symbol-tile"><div class="symbol-swatch {surface}"><img width="108" height="108" src="{base}.svg" alt="{label}"></div><strong>{label}</strong><div><a download href="{base}.svg">SVG</a><a download href="{base}.png">PNG · 512 px</a></div></div>')
+        brand=f'''<section id="brand"><h2>{pages[5][1]}</h2><p>{t("The orbital hourglass is the text-free website symbol. Both variants have transparent backgrounds.","轨道环绕沙漏，中心星连接两道曲线。官网纯图案标识提供透明背景的深浅两款。")}</p><div class="symbol-tiles">{"".join(symbols)}</div><a class="text-link" href="{TREE}/assets/brand">{t("Open the original brand assets","查看原版品牌素材")}{icon("external")}</a></section>'''
+        return head+f'<div class="wrap docs-layout"><aside><nav aria-label="{t("On this page","本页目录")}"><span class="micro">{t("On this page","本页目录")}</span>{menu}</nav></aside><div class="guide">{quick}{trust}{sdk}{extra}{workflow}{brand}</div></div>'
+
+    def html(self):
+        t=self.t
+        title={"home":t("Aevotum — Post-quantum authorization","Aevotum 时誓 · 后量子授权"),
+               "progress":t("Development progress | Aevotum","开发进度 | Aevotum 时誓"),
+               "demo":t("Offline evidence demo | Aevotum","离线证据演示 | Aevotum 时誓"),
+               "docs":t("Developer documentation | Aevotum","开发者文档 | Aevotum 时誓")}[self.name]
+        desc={"home":t("Change your keys. Keep your proof. Explore post-quantum recovery and verify a local authorization history offline.","密钥可以换，证据留在你手里。体验后量子账户恢复，离线核验授权历史。"),
+              "progress":t(f"Follow shipped software, open engineering work and the {self.target_date()} public testnet target.",f"跟进已交付的软件、开发待办以及 {self.target_date()}的公开测试网目标。"),
+              "demo":t("Compare two real local verification reports and reproduce the endpoint decision with the Rust CLI.","对照两份真实本地核验报告，用 Rust CLI 复现终点核验结果。"),
+              "docs":t("Build Aevotum, replay recovery evidence and use the offline Rust SDK.","构建 Aevotum、重放恢复证据，接入离线 Rust SDK。")}[self.name]
+        url=lambda lang:urljoin(PROJECT["site_url"],(directory(lang,self.name)+"/").lstrip("/"))
+        main=getattr(self,self.name)()
+        moments = f'<script type="module" src="{self.asset("moments/moments.js")}"></script>' if self.name == "home" else ""
+        return f'''<!doctype html>
+<html lang="{t("en","zh-CN")}" data-type="software" data-radius="sharp" data-motion="on"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title><meta name="description" content="{desc}"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="theme-color" content="#101110">
+<link rel="canonical" href="{url(self.lang)}"><link rel="alternate" hreflang="en" href="{url("en")}"><link rel="alternate" hreflang="zh-CN" href="{url("zh")}"><link rel="alternate" hreflang="x-default" href="{url("en")}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aevotum"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url(self.lang)}"><meta property="og:image" content="{PROJECT["site_url"]}assets/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{self.asset("mark.svg")}" type="image/svg+xml"><link rel="preload" href="{self.asset("fonts/dm-sans.woff2")}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{self.asset("site.css")}"><link rel="stylesheet" href="{self.asset("motion/motion.css")}"><link rel="stylesheet" href="{self.asset("protocol.css")}"><script type="module" src="{self.asset("motion/motion.js")}"></script><script>document.documentElement.classList.add('js','m-enter')</script><script defer src="{self.asset("site.js")}"></script>{moments}</head>
+<body data-page="{self.name}">{self.header()}<main id="main" tabindex="-1">{main}</main>{self.footer()}</body></html>'''
+
+
+def build():
+    OUT.mkdir(exist_ok=True)
+    shutil.copytree(ROOT/"assets", OUT/"assets", dirs_exist_ok=True)
+    reports=OUT/"assets"/"reports"
+    reports.mkdir(exist_ok=True)
+    for name in ("matched","mismatched"):
+        shutil.copyfile(ROOT/"content"/(name+".json"),reports/(name+".json"))
+    (OUT/"assets"/"continuity.svg").write_text(render())
+    urls=[]
+    for lang in ("en","zh"):
+        for name in PAGES:
+            page=Page(lang,name)
+            folder=OUT/page.dir
+            folder.mkdir(parents=True,exist_ok=True)
+            (folder/"index.html").write_text(page.html())
+            urls.append(urljoin(PROJECT["site_url"],(page.dir+"/").lstrip("/")))
+    (OUT/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+u+"</loc></url>" for u in urls)+"</urlset>")
+    (OUT/"robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: "+PROJECT["site_url"]+"sitemap.xml\n")
+    (OUT/".nojekyll").touch()
+    print("Built eight localized pages and two CLI reports.")
+
+
+if __name__ == "__main__":
+    build()

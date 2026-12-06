@@ -1,0 +1,9 @@
+{
+  "software": "https://github.com/KohakuKirisame/Aevotum",
+  "website_repo": "https://github.com/KohakuKirisame/Aevotum-website",
+  "site_url": "https://kohakukirisame.github.io/Aevotum-website/",
+  "checkpoint": "b9e4c4e52d3a6ee1424ef2eaeae34f840b10e007",
+  "checked": "2026-12-06",
+  "testnet_target": "2027-01-01",
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47702007936"
+}

@@ -1,0 +1,8 @@
+{
+  "source": "b9e4c4e52d3a6ee1424ef2eaeae34f840b10e007",
+  "scenario": "recovery",
+  "synthetic": true,
+  "trusted_genesis": "23a499137752ee08769112a3bec5ebb5451079be32c5c24ce80ab9008ab3f10907d8db0714f270666bf8829f14a258a8",
+  "recorded_endpoint": "18:31:dd5d8afd1aacabc73255a0cf476833463a0b59688fed468363264e2e8f3e8687043b86e7a422eb193818f6c49feb88f5",
+  "different_endpoint": "18:32:dd5d8afd1aacabc73255a0cf476833463a0b59688fed468363264e2e8f3e8687043b86e7a422eb193818f6c49feb88f5"
+}

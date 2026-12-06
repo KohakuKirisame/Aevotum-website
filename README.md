@@ -1,0 +1,29 @@
+# Aevotum website
+
+The bilingual public site for Aevotum, a Rust research preview for post-quantum authorization and offline recovery evidence. English is served at the project root and Simplified Chinese at `zh/`. The language control keeps the current page and section.
+
+[Website](https://kohakukirisame.github.io/Aevotum-website/) · [中文](https://kohakukirisame.github.io/Aevotum-website/zh/) · [Protocol source](https://github.com/KohakuKirisame/Aevotum)
+
+## Develop
+
+From the repository root, use Python 3.11 or later:
+
+```sh
+python3 scripts/build.py
+python3 scripts/check_site.py
+python3 -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000/`. The build uses the Python standard library. The website serves its fonts, scripts, artwork and report data locally.
+
+## Update content
+
+`content/project.json` holds the public software checkpoint, CI evidence, review date and testnet target. Keep the two languages together in `scripts/build.py`. Link shipped features to a published commit. The January 1, 2027 public testnet date is a target.
+
+The demo compares two captured Rust CLI reports on a single public synthetic recovery history. Its independently recorded genesis and endpoints, including the capture commit, are in `content/demo.json`. To regenerate the reports, follow the quickstart and the two verification commands on the demo page using that source revision. Alternatively, run <code>python3 scripts/capture_reports.py /path/to/clean/Aevotum</code> after bootstrapping the pinned checkout. The capture utility saves only the two reports and the public synthetic context. The two reports live in `content/matched.json` and `content/mismatched.json`. Generate the journals and evidence bundles locally.
+
+GitHub Actions builds and checks both languages on pushes to `main`, then deploys only `dist/` to GitHub Pages. Enable GitHub Actions as the repository's Pages source.
+
+## Art and licensing
+
+The site and Aevotum brand artwork are distributed under Apache-2.0. The navigation and favicon use the text-free orbital hourglass variant. Transparent SVG and 512 px PNG masters for light and dark surfaces live in the brand section of the documentation. The footer retains the original Aevotum wordmark. The mathematical engraving is rendered by `scripts/engraving.py`. DM Sans and Instrument Serif are bundled under the SIL Open Font License. Motion modules from Taste Skill retain their MIT license in <code>assets/motion/LICENSE-MIT.txt</code>. Font licenses are included in `assets/fonts/`.
