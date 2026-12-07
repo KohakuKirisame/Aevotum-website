@@ -116,15 +116,17 @@ def check():
               "fonts/dm-sans.woff2","fonts/dm-sans-OFL.txt","fonts/instrument-serif-italic.woff2","fonts/instrument-serif-italic-OFL.txt"}
     for lang in ("en", "zh"):
         doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
-        assert "desktop" in doc.ids and PROJECT["desktop_ci"] in doc.references
+        assert "desktop" in doc.ids and DESKTOP["ci"] in doc.references
+        assert "wasm" in doc.ids and PROJECT["ci"] in doc.references
+        assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
         skin = "desktop/" + ("" if lang == "en" else "zh-")
         for prefix in ("", "request-", "history-"):
             for mode in ("light", "dark"):
                 filename = skin + prefix + mode + ".png"
                 assert any(ref.endswith(filename) for ref in doc.references)
                 common.add(filename)
-        assert any("apps/vault-desktop/README.md" in ref and PROJECT["checkpoint"] in ref for ref in doc.references)
-        assert DESKTOP["source"] == PROJECT["checkpoint"] and DESKTOP["tag"] == "vault-desktop-v" + DESKTOP["version"]
+        assert f'{PROJECT["software"]}/blob/{DESKTOP["source"]}/apps/vault-desktop/README.md' in doc.references
+        assert re.fullmatch(r"[a-f0-9]{40}", DESKTOP["source"]) and DESKTOP["tag"] == "vault-desktop-v" + DESKTOP["version"]
         release = PROJECT["software"] + "/releases/"
         base_download = release + "download/" + DESKTOP["tag"] + "/"
         filenames = {"Vault-Desktop-macOS-arm64.dmg", "Vault-Desktop-Windows-x86_64-setup.exe"}
