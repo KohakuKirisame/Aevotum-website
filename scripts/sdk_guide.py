@@ -67,12 +67,12 @@ def render(page, project):
         "The default profile verifies offline. The <code>client</code> feature adds external checkpoint operations.",
         "默认配置支持离线核验，<code>client</code> 启用外部检查点接口。") +
         code(f"cargo new verify-release\ncd verify-release\n{install}\ncurl -fsSL {raw_example} -o src/main.rs\ncargo run --release -- ../example") +
-        paragraph("Use <code>signing</code> for Rust signing operations with caller-supplied entropy. Before a wallet installs a recovered authority, its host must enforce the verified recovery state. External checkpoint storage does not change a chain account's spending rules.",
+        paragraph("Use <code>signing</code> for Rust signing operations with caller-supplied entropy. Before a wallet installs a recovered authority, its host must enforce the verified recovery state. The wallet or chain contract enforces the account's spending rules.",
                   "Rust 签署操作通过 <code>signing</code> 启用，随机源由调用方提供。钱包要切换到恢复后的权限，宿主还须执行已核验的恢复状态。外部链上的检查点只记录承诺，账户支出仍由原钱包或合约控制。") + rust_links))
     sections.append(section("typescript", title["typescript"], paragraph(
         "Install the tarball from the site. Save the module below as <code>verify.mjs</code> next to <code>example/</code> and run <code>node verify.mjs</code> with Node.js 24. Browser applications import <code>@aevotum/sdk/browser</code> and pass Uint8Array inputs to the same worker API.",
         "从官网安装 tarball。在 <code>example/</code> 旁保存下面的 <code>verify.mjs</code>，用 Node.js 24 运行 <code>node verify.mjs</code>。浏览器应用从 <code>@aevotum/sdk/browser</code> 导入，向相同的 Worker 接口传入 Uint8Array。") +
-        code(f"npm install https://aevotum.dev/assets/sdk/{version}/{archive}") +
+        code(f"curl -fLO https://aevotum.dev/assets/sdk/{version}/{archive}\nnpm install --offline ./{archive}") +
         code('''import { readFile } from "node:fs/promises";
 import { initialize } from "@aevotum/sdk/node";
 const sdk = await initialize();
