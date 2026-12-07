@@ -9,6 +9,7 @@ import re
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
+from sdk_downloads import release_files
 from build import DESKTOP, OUT, PAGES, PROJECT, ROOT, directory
 
 
@@ -140,6 +141,13 @@ def check():
         assert sdk_package["artifact"].startswith(PROJECT["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
         assert re.fullmatch(r"[a-f0-9]{64}", sdk_package["sha256"]) and sdk_package["sha256"] in body
         assert sdk_package["filename"] in body and sdk_package["expires"] in body
+        doc_dir = OUT / directory(lang, "docs")
+        targets = {((doc_dir / unquote(url.path)).resolve(), url.query)
+                   for ref in doc.references if not (url := urlsplit(ref)).scheme}
+        release_root = OUT / "assets/sdk" / sdk_package["version"]
+        for name in (sdk_package["filename"], "SHA256SUMS.txt", "compatibility.json", "package-manifest.json"):
+            assert ((release_root/name).resolve(), "") in targets, (lang, name)
+        assert ((release_root/"examples/replay.html").resolve(), "lang=" + lang) in targets
         for asset in DESKTOP["archives"]:
             assert asset["bytes"] > 0 and re.fullmatch(r"[a-f0-9]{64}", asset["sha256"]) and asset["sha256"] in body
         home = html[(OUT / directory(lang, "home") / "index.html").resolve()]
@@ -150,6 +158,9 @@ def check():
         "protocol.css", "aevotum-logo-dark.svg",
         "brand/symbol-on-dark.svg","brand/symbol-on-light.svg","brand/symbol-on-dark.png","brand/symbol-on-light.png",
     })
+    for name, content in release_files(ROOT, PROJECT["sdk_package"]).items():
+        assert (OUT/"assets"/name).read_bytes() == content, name
+        common.add(name)
     expected = {p.relative_to(root).as_posix() for p in html} | {"assets/"+n for n in common} | {"robots.txt","sitemap.xml",".nojekyll"}
     actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
     assert actual == expected, actual.symmetric_difference(expected)

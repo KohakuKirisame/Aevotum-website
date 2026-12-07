@@ -33,3 +33,5 @@ The [desktop download section](https://aevotum.dev/docs/#desktop) links to the v
 The [WebAssembly verifier guide](https://aevotum.dev/docs/#wasm) links the source-built module and the native, Node.js and Chromium parity check at the current software checkpoint. The desktop guide links to the source used to build its published installers.
 
 The [TypeScript SDK guide](https://aevotum.dev/docs/#typescript) covers building the local npm tarball, installing it in an external project, selecting the browser or Node.js entry and cancelling background verification. The SDK entry in `content/project.json` pins the workflow artifact, its retention date and the SHA-256 of the extracted tarball.
+
+Versioned TypeScript SDK downloads live under `sdk-releases/<version>/`. Copy the tarball and file inventory from the accepted protocol main CI run. The Pages builder verifies both digests, checks every archived file, and serves the browser example from those exact bytes. Keep published versions at their existing paths when adding another checkpoint.
