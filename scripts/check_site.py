@@ -122,7 +122,7 @@ def check():
         assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/packages/sdk-js/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
         guide = html[(OUT / directory(lang, "sdk") / "index.html").resolve()]
-        assert {"start", "rust", "typescript", "jvm", "swift", "php", "cpp", "python",
+        assert {"start", "rust", "cnsa2", "cbom", "typescript", "jvm", "swift", "php", "cpp", "python",
                 "external-checkpoints", "reports"}.issubset(guide.ids)
         sdk_version = PROJECT["sdk_package"]["version"]
         registry = PROJECT["crates_io_published"]
@@ -130,6 +130,9 @@ def check():
                                   f'{PROJECT["software"]}/tree/sdk-v{sdk_version}/crates/sdk')
         assert rust_install_reference in guide.references
         sdk_release = PROJECT["software"] + "/releases/download/sdk-v" + sdk_version + "/"
+        assert PROJECT["cbom_ci"] in guide.references
+        assert sdk_release + "repository-1.6.cdx.json" in guide.references
+        assert f'{PROJECT["software"]}/blob/{PROJECT["cbom_action"]}/crates/scanner/README.md' in guide.references
         assert sdk_release + "aevotum-checkpoint-example.zip" in guide.references
         assert sdk_release + "SHA256SUMS.txt" in guide.references
         for target in ("x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-apple-darwin",

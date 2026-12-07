@@ -29,7 +29,9 @@ def render(page, project):
         return "<p>" + t(en, zh) + "</p>"
 
     topics = [
-        ("start", t("Run the example", "运行样例")), ("rust", "Rust"), ("typescript", "TypeScript / JavaScript"),
+        ("start", t("Run the example", "运行样例")), ("rust", "Rust"),
+        ("cnsa2", t("CNSA 2.0 parameters", "CNSA 2.0 参数")), ("cbom", t("Scan a repository", "生成仓库 CBOM")),
+        ("typescript", "TypeScript / JavaScript"),
         ("python", "Python"), ("jvm", "Java / Kotlin"), ("swift", "Swift"), ("php", "PHP"), ("cpp", "C++ / C"),
         ("external-checkpoints", t("External checkpoints", "外部检查点")), ("reports", t("Read the report", "解读报告")),
     ]
@@ -69,6 +71,35 @@ def render(page, project):
         code(f"cargo new verify-release\ncd verify-release\n{install}\ncurl -fsSL {raw_example} -o src/main.rs\ncargo run --release -- ../example") +
         paragraph("Use <code>signing</code> for Rust signing operations with caller-supplied entropy. Before a wallet installs a recovered authority, its host must enforce the verified recovery state. The wallet or chain contract enforces the account's spending rules.",
                   "Rust 签署操作通过 <code>signing</code> 启用，随机源由调用方提供。钱包要切换到恢复后的权限，宿主还须执行已核验的恢复状态。外部链上的检查点只记录承诺，账户支出仍由原钱包或合约控制。") + rust_links))
+    parameters = paragraph(
+        "Select the Rust application profile cnsa2-parameters-v1 for ML-DSA-87 signatures, ML-KEM-1024 key establishment and SHA-384. Enable signing to create ML-DSA-87 signatures. The N0 recovery verifier uses the registry recorded in its historical evidence.",
+        "Rust 应用参数组 cnsa2-parameters-v1 提供 ML-DSA-87 签名核验、ML-KEM-1024 密钥建立与 SHA-384 摘要。启用 signing 即可创建 ML-DSA-87 签名。已有 N0 恢复证据继续按其历史注册表重放。")
+    sections.append(section("cnsa2", title["cnsa2"], parameters +
+        code(f"cargo add aevotum-sdk@={version} --features cnsa2,signing") +
+        paragraph("Call cnsa2::verify_signature with the application message and its context. For a KEM exchange, authenticate the recipient's encapsulation key and perform key confirmation in the host protocol. The sample exercises both primitives with fresh caller-supplied entropy.",
+                  "调用 cnsa2::verify_signature 时传入应用消息与签名上下文。使用 KEM 时，宿主协议负责认证接收方的封装公钥并完成密钥确认。示例用调用方提供的新鲜随机数演示两项操作。") +
+        paragraph("NSA specifies SHA-384 or SHA-512 for general-purpose hashing and lists AES-256 separately. Its allowance for SHA3-384 and SHA3-512 is specific to internal hardware integrity. This release implements the asymmetric and hash parameters. Module validation and deployment approval require separate evidence.",
+                  "NSA 的通用哈希要求是 SHA-384 或 SHA-512，另列对称算法 AES-256。SHA3-384 与 SHA3-512 的额外许可限于内部硬件完整性。此版本实现非对称算法和摘要参数，模块验证与部署批准需另行取得。") +
+        links((f"{repo}/blob/{tag}/crates/sdk/examples/cnsa2.rs", t("Runnable Rust example","可运行的 Rust 示例")),
+              ("https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF#page=7", t("NSA parameter table","NSA 参数表")))))
+    action = project["cbom_action"]
+    workflow = ("name: Cryptography inventory\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n"
+                "  cbom:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd\n"
+                "        with:\n          persist-credentials: false\n"
+                f"      - uses: KohakuKirisame/Aevotum@{action}\n"
+                '        with:\n          spec-version: "1.6"')
+    sections.append(section("cbom", title["cbom"], paragraph(
+        "Add this workflow to a GitHub repository. The Action runs a checksum-pinned native scanner and attaches the CycloneDX JSON to the workflow run. Source and dependency manifests are read as data. The scan requires no service account or project build.",
+        "将以下工作流加入 GitHub 仓库，即可在运行记录下载 CycloneDX JSON。Action 使用经过 SHA-256 校验的原生扫描器，直接读取源码和依赖锁文件，无需构建目标项目或创建服务账号。") +
+        code(workflow,".github/workflows/cbom.yml") +
+        paragraph("Select 1.6 or 1.7. The report links algorithms to source files and line numbers, and records transitive Cargo and npm dependencies. A package-name match identifies a provider family. Literal source identifiers may also occur in comments or examples.",
+                  "可选择 1.6 或 1.7。报告记录算法所在的文件和行号，并解析 Cargo、npm 的传递依赖。包名命中表示发现该算法家族的提供者；源码标识也可能来自注释或示例。") +
+        code("aevotum scan repository . --spec-version 1.7 > repository.cdx.json\naevotum scan cbom inventory.json --spec-version 1.6 > policies.cdx.json") +
+        links((f"{repo}/blob/{action}/crates/scanner/README.md",t("Action inputs and scan coverage","Action 参数与扫描范围")),
+              (base+"repository-1.6.cdx.json",t("Download a real CBOM","下载实际仓库 CBOM")),
+              (project["cbom_ci"],t("Hosted Action tests","托管运行器实测")),
+              ("https://cyclonedx.org/docs/1.7/json/","CycloneDX 1.7"))))
     sections.append(section("typescript", title["typescript"], paragraph(
         "Install the tarball from the site. Save the module below as <code>verify.mjs</code> next to <code>example/</code> and run <code>node verify.mjs</code> with Node.js 24. Browser applications import <code>@aevotum/sdk/browser</code> and pass Uint8Array inputs to the same worker API.",
         "从官网安装 tarball。在 <code>example/</code> 旁保存下面的 <code>verify.mjs</code>，用 Node.js 24 运行 <code>node verify.mjs</code>。浏览器应用从 <code>@aevotum/sdk/browser</code> 导入，向相同的 Worker 接口传入 Uint8Array。") +

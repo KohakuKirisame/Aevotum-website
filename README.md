@@ -38,3 +38,6 @@ Versioned TypeScript SDK downloads live under `sdk-releases/<version>/`. Copy th
 
 
 The [SDK integration guide](https://aevotum.dev/sdk/) and [Chinese edition](https://aevotum.dev/zh/sdk/) cover crates.io installation, language and platform kits, the public recovery fixture, external receipt authentication and verification outcomes. The versioned language packages and synthetic example are distributed in the corresponding protocol GitHub prerelease. The English and Chinese instructions are generated together in `scripts/sdk_guide.py`.
+
+
+The SDK guide includes the Rust CNSA 2.0 application parameter selection and a copyable workflow for the released CycloneDX Action. `content/project.json` pins the Action tag and its hosted consumer checks. [CNSA parameters](https://aevotum.dev/sdk/#cnsa2) · [Repository CBOM](https://aevotum.dev/sdk/#cbom)

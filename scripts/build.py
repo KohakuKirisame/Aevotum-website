@@ -138,7 +138,7 @@ class Page:
         closing = " closing" if self.name == "home" else ""
         milestone = self.home_target() if self.name == "home" else ""
         return f'''<footer class="footer{closing}"><div class="wrap footer-layout">{milestone}<div class="foot"><div>{self.brand()}<p>{t("Post-quantum recovery and verifiable evidence.","可嵌入应用的后量子恢复与证据核验内核。")}</p></div>
-<nav aria-label="{t("Project links","项目链接")}"><a href="{self.href("docs")}#desktop">Vault Desktop</a><a href="{self.href("progress")}">{t("Development progress","开发进度")}</a><a href="{self.href("docs")}">{t("Documentation","使用文档")}</a><a href="{CORE}/issues">{t("Give feedback","提交反馈")}{icon("external")}</a></nav>
+<nav aria-label="{t("Project links","项目链接")}"><a href="{self.href("docs")}#desktop">Vault Desktop</a><a href="{self.href("progress")}">{t("Development progress","开发进度")}</a><a href="{self.href("docs")}">{t("Documentation","使用文档")}</a><a href="{self.href("sdk")}#cbom">{t("Scan a repository","扫描代码仓库")}</a><a href="{CORE}/issues">{t("Give feedback","提交反馈")}{icon("external")}</a></nav>
 <div class="legal"><span>© 2026 Aevotum</span><a href="{BLOB}LICENSE">Apache-2.0</a><a href="{PROJECT["website_repo"]}">{t("Website source","官网源码")}{icon("external")}</a></div></div></div></footer>'''
 
     def page_head(self, label, title, lead):
@@ -187,6 +187,8 @@ class Page:
         head=self.page_head(t("Development progress","开发进度"),t("The road to testnet.","通往测试网。"),t("See what you can run today and what the team is building toward the public testnet.","查看今天可以运行的功能，跟踪公开测试网的筹备工作。"))
         current=f'''<div class="milestone-panel" id="testnet"><div>{eyebrow(t("Target launch date","目标上线日期"))}<strong><time datetime="{PROJECT["testnet_target"]}">{self.target_date()}</time></strong><p>{t("Planned public testnet. The available software runs the N0 local ledger.","公开测试网处于筹备阶段。当前提供 N0 本地账本软件。")}</p></div><span class="status planned">{t("Planned","计划中")}</span></div>'''
         completed=[
+            (t("CycloneDX repository scanner", "CycloneDX 仓库扫描"), t("Generate a CBOM from source and Cargo/npm dependencies on a GitHub runner. Download the inventory as CycloneDX 1.6 or 1.7 JSON.", "在 GitHub 运行器扫描源码和 Cargo/npm 依赖树，可下载 CycloneDX 1.6 或 1.7 格式的密码资产清单。"), self.href("sdk")+"#cbom"),
+            (t("CNSA 2.0 application parameters", "CNSA 2.0 应用参数"), t("The Rust SDK supports ML-DSA-87, ML-KEM-1024 and SHA-384 in an opt-in application profile.", "Rust SDK 的可选应用参数组已支持 ML-DSA-87、ML-KEM-1024 与 SHA-384。"), self.href("sdk")+"#cnsa2"),
             (t("Embeddable recovery SDK", "可嵌入的恢复 SDK"), t("Embed the Rust kernel directly or through TypeScript, Java/Kotlin, Python, Swift, PHP or C++. An external log or public chain anchors a 48-byte checkpoint commitment.", "直接嵌入 Rust 内核，或使用 TypeScript、Java/Kotlin、Python、Swift、PHP 和 C++ 绑定接入。已有日志服务或公链只需锚定 48 字节的检查点承诺。"), self.href("sdk")),
             (t("TypeScript SDK · verification checkpoint", "TypeScript SDK · 核验交付版本"), t("Download the versioned preview or run its verifier in your browser. The installed package matches native Rust across 25 encodings, 30 signature cases and 43 full reports.", "下载固定版本预览包，或直接在浏览器核验本地证据。已安装的包与原生 Rust 对照了 25 组编码、30 组签名和 43 份完整报告。"), self.href("docs")+"#typescript"),
             (t("Offline WebAssembly verifier", "离线 WebAssembly 核验器"), t("Node.js and Chromium run the shared Rust verifier for both signature families and local history replay.", "Node.js 和 Chromium 使用共享 Rust 核验器验证两种后量子签名并重放本地历史。"), self.href("docs")+"#wasm"),
