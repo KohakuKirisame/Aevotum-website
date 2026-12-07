@@ -118,6 +118,7 @@ def check():
         doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
         assert "desktop" in doc.ids and DESKTOP["ci"] in doc.references
         assert "wasm" in doc.ids and PROJECT["ci"] in doc.references
+        assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/packages/sdk-js/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
         skin = "desktop/" + ("" if lang == "en" else "zh-")
         for prefix in ("", "request-", "history-"):
@@ -135,6 +136,10 @@ def check():
         assert {link for link in doc.references if "/releases/download/" in link} == expected_links
         assert release + "tag/" + DESKTOP["tag"] in doc.references
         body = (OUT / directory(lang, "docs") / "index.html").read_text()
+        sdk_package = PROJECT["sdk_package"]
+        assert sdk_package["artifact"].startswith(PROJECT["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
+        assert re.fullmatch(r"[a-f0-9]{64}", sdk_package["sha256"]) and sdk_package["sha256"] in body
+        assert sdk_package["filename"] in body and sdk_package["expires"] in body
         for asset in DESKTOP["archives"]:
             assert asset["bytes"] > 0 and re.fullmatch(r"[a-f0-9]{64}", asset["sha256"]) and asset["sha256"] in body
         home = html[(OUT / directory(lang, "home") / "index.html").resolve()]

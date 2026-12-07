@@ -2,8 +2,14 @@
   "software": "https://github.com/KohakuKirisame/Aevotum",
   "website_repo": "https://github.com/KohakuKirisame/Aevotum-website",
   "site_url": "https://aevotum.dev/",
-  "checkpoint": "59999aef15ea794dbde601e0cacab69d2c8b6802",
+  "checkpoint": "5eca6d20046b89e4c157609d9133ff841024a47a",
   "checked": "2026-12-07",
   "testnet_target": "2027-01-01",
-  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47828470551"
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47838569954",
+  "sdk_package": {
+    "filename": "aevotum-sdk-0.1.0-dev.tgz",
+    "sha256": "5ea9f5ab68fc0f9580a7a65f5b342134270bf3a0dead98b2fd252817a06e2ba9",
+    "artifact": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47838569954/artifacts/16067894478",
+    "expires": "2027-03-07"
+  }
 }
