@@ -1,6 +1,6 @@
 # Aevotum website
 
-The bilingual public site for Aevotum, a Rust research preview for post-quantum authorization and offline recovery evidence. English is served at the project root and Simplified Chinese at `zh/`. The language control keeps the current page and section.
+The bilingual public site for Aevotum, an embeddable SDK for post-quantum recovery and verifiable evidence. English is served at the project root and Simplified Chinese at `zh/`. The language control keeps the current page and section.
 
 [Website](https://aevotum.dev/) · [中文](https://aevotum.dev/zh/) · [Protocol source](https://github.com/KohakuKirisame/Aevotum)
 
@@ -35,3 +35,6 @@ The [WebAssembly verifier guide](https://aevotum.dev/docs/#wasm) links the sourc
 The [TypeScript SDK guide](https://aevotum.dev/docs/#typescript) covers building the local npm tarball, installing it in an external project, selecting the browser or Node.js entry and cancelling background verification. The SDK entry in `content/project.json` pins the workflow artifact, its retention date and the SHA-256 of the extracted tarball.
 
 Versioned TypeScript SDK downloads live under `sdk-releases/<version>/`. Copy the tarball and file inventory from the accepted protocol main CI run. The Pages builder verifies both digests, checks every archived file, and serves the browser example from those exact bytes. Keep published versions at their existing paths when adding another checkpoint.
+
+
+The [SDK integration guide](https://aevotum.dev/sdk/) and [Chinese edition](https://aevotum.dev/zh/sdk/) cover crates.io installation, language and platform kits, the public recovery fixture, external receipt authentication and verification outcomes. The versioned language packages and synthetic example are distributed in the corresponding protocol GitHub prerelease. The English and Chinese instructions are generated together in `scripts/sdk_guide.py`.

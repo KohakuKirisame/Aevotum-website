@@ -121,6 +121,21 @@ def check():
         assert "wasm" in doc.ids and PROJECT["ci"] in doc.references
         assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/packages/sdk-js/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
+        guide = html[(OUT / directory(lang, "sdk") / "index.html").resolve()]
+        assert {"start", "rust", "typescript", "jvm", "swift", "php", "cpp", "python",
+                "external-checkpoints", "reports"}.issubset(guide.ids)
+        sdk_version = PROJECT["sdk_package"]["version"]
+        registry = PROJECT["crates_io_published"]
+        rust_install_reference = (f"https://crates.io/crates/aevotum-sdk/{sdk_version}" if registry else
+                                  f'{PROJECT["software"]}/tree/sdk-v{sdk_version}/crates/sdk')
+        assert rust_install_reference in guide.references
+        sdk_release = PROJECT["software"] + "/releases/download/sdk-v" + sdk_version + "/"
+        assert sdk_release + "aevotum-checkpoint-example.zip" in guide.references
+        assert sdk_release + "SHA256SUMS.txt" in guide.references
+        for target in ("x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc", "aarch64-apple-darwin",
+                       "aarch64-apple-ios", "aarch64-apple-ios-sim", "aarch64-linux-android"):
+            assert f"{sdk_release}aevotum-sdk-{sdk_version}-{target}.zip" in guide.references
+        assert "external-checkpoints" in doc.ids
         skin = "desktop/" + ("" if lang == "en" else "zh-")
         for prefix in ("", "request-", "history-"):
             for mode in ("light", "dark"):

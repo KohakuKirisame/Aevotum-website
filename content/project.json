@@ -2,18 +2,19 @@
   "software": "https://github.com/KohakuKirisame/Aevotum",
   "website_repo": "https://github.com/KohakuKirisame/Aevotum-website",
   "site_url": "https://aevotum.dev/",
-  "checkpoint": "bff8f3b1683a81a1cbbb58aa6b63feceebf947dc",
+  "checkpoint": "87a16c06cbb32dde765e418810f4047a486445d9",
   "checked": "2026-12-07",
   "testnet_target": "2027-01-01",
-  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47848453028",
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47856976673",
   "sdk_package": {
-    "version": "0.1.0-preview.1",
-    "filename": "aevotum-sdk-0.1.0-preview.1.tgz",
-    "bytes": 196296,
-    "sha256": "196727657f1fe97b8a171192edcd7e10e24f0f5379d20bdf4e225689987868de",
-    "manifest_sha256": "5e082b51f96d7da23a378882583fbeb9b8f95039c26b224283b19d19fd9d8ced",
+    "version": "0.1.0-preview.2",
+    "filename": "aevotum-sdk-0.1.0-preview.2.tgz",
+    "bytes": 201454,
+    "sha256": "3d4e489fff9eb8fc50a62db33d231eadc38498087b198cde989f1426f91c24b8",
+    "manifest_sha256": "ce13069ea715b9a6d357794d91c01bf67be12dfc316ec97b2e4d485212ff4b87",
     "matrix_sha256": "d637fcff4012ddce7c011ac10c5e813f71297a196f2990dd9b724602cf46520d",
-    "artifact": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47848453028/artifacts/16070474634",
+    "artifact": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47856976673/artifacts/16076658749",
     "expires": "2027-03-07"
-  }
+  },
+  "crates_io_published": false
 }
