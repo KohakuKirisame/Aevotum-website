@@ -130,6 +130,10 @@ def check():
                                   f'{PROJECT["software"]}/tree/sdk-v{sdk_version}/crates/sdk')
         assert rust_install_reference in guide.references
         sdk_release = PROJECT["software"] + "/releases/download/sdk-v" + sdk_version + "/"
+        guide_html = (OUT / directory(lang, "sdk") / "index.html").read_text()
+        action_ref = f'uses: KohakuKirisame/Aevotum@{PROJECT["cbom_action"]}'
+        workflow = next(block for block in re.findall(r"<pre><code>(.*?)</code></pre>", guide_html, re.S) if action_ref in block)
+        assert workflow.startswith("<!--email_off-->") and workflow.endswith("<!--/email_off-->")
         assert PROJECT["cbom_ci"] in guide.references
         assert sdk_release + "repository-1.6.cdx.json" in guide.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["cbom_action"]}/crates/scanner/README.md' in guide.references

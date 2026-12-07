@@ -146,7 +146,7 @@ class Page:
 
     def code(self, command, title="shell"):
         t=self.t
-        return f'''<div class="codebox"><div class="codebar"><span>{title}</span><button type="button" class="copy" data-copy data-copied="{t("Copied","已复制")}" data-error="{t("Select code to copy","请选中命令复制")}">{icon("copy")}<span>{t("Copy","复制")}</span></button></div><pre><code>{escape(command)}</code></pre></div>'''
+        return f'''<div class="codebox"><div class="codebar"><span>{title}</span><button type="button" class="copy" data-copy data-copied="{t("Copied","已复制")}" data-error="{t("Select code to copy","请选中命令复制")}">{icon("copy")}<span>{t("Copy","复制")}</span></button></div><pre><code><!--email_off-->{escape(command)}<!--/email_off--></code></pre></div>'''
 
     def home(self):
         t=self.t
