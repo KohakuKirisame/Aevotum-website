@@ -1,19 +1,19 @@
 {
-  "tag": "vault-desktop-v0.2.0",
-  "version": "0.2.0",
-  "source": "e3bcaa558ec0deee53b2d3511b3ce017b8eb8aaf",
+  "tag": "vault-desktop-v0.3.0",
+  "version": "0.3.0",
+  "source": "4fc53014da9491e92dad65c718b488681a508eaa",
   "archives": [
     {
       "platform": "macOS ARM64",
-      "filename": "Vault-Desktop-aarch64-apple-darwin.zip",
-      "bytes": 3467492,
-      "sha256": "919b1dcd2e0546b00a6729c74f0f88acb80b4921062f5567571b4e97c2c70af9"
+      "filename": "Vault-Desktop-macOS-arm64.dmg",
+      "bytes": 3874819,
+      "sha256": "d1a91d2bb149c476d52068fea7b10b429811655d25d39c95357943727e25d851"
     },
     {
       "platform": "Windows x86_64",
-      "filename": "Vault-Desktop-x86_64-pc-windows-msvc.zip",
-      "bytes": 2969627,
-      "sha256": "4a63fdcb4ec0bf15737618ac689eb31334f996ff2c72b1e0d80c5f97b5b8ad55"
+      "filename": "Vault-Desktop-Windows-x86_64-setup.exe",
+      "bytes": 2141659,
+      "sha256": "d5ba62e880552093fe4d5c375b00a619574d708e760ae83af39199d923544dbd"
     }
   ]
 }

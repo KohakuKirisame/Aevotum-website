@@ -185,7 +185,7 @@ class Page:
         head=self.page_head(t("Development progress","开发进度"),t("The road to testnet.","通往测试网。"),t("See what you can run today and what the team is building toward the public testnet.","查看今天可以运行的功能，跟踪公开测试网的筹备工作。"))
         current=f'''<div class="milestone-panel" id="testnet"><div>{eyebrow(t("Target launch date","目标上线日期"))}<strong><time datetime="{PROJECT["testnet_target"]}">{self.target_date()}</time></strong><p>{t("Planned public testnet. The available software runs the N0 local ledger.","公开测试网处于筹备阶段。当前提供 N0 本地账本软件。")}</p></div><span class="status planned">{t("Planned","计划中")}</span></div>'''
         completed=[
-            (t("Vault Desktop · read-only verification", "Vault Desktop · 只读核验"), t("Trace authority epochs, recorded heights and rejection reasons. The desktop, CLI and Rust SDK agree on both supported platforms.", "查看授权代际、截至高度和拒绝原因。桌面、CLI 与 Rust SDK 已在两个目标平台完成结果对照。"), self.href("docs")+"#desktop"),
+            (t("Vault Desktop · read-only verification", "Vault Desktop · 只读核验"), t("Install on Apple silicon or x64 Windows. From a fresh profile, the app verifies local history and exports the same reports as the CLI, including rejection of altered evidence.", "可在 Apple 芯片 Mac 和 x64 Windows 安装。两个平台均已从全新配置验证离线操作，正常及被篡改证据的导出报告均与 CLI 一致。"), self.href("docs")+"#desktop"),
             (t("N0 Preview · VerificationReport v1","N0 Preview · 核验报告 v1"),t("Reproduce six frozen reports, including the same history checked against two different endpoints. The default Rust SDK and CLI share the report schema.","重建六份固定报告，其中两份用不同终点核验同一段历史。默认 Rust SDK 与 CLI 使用同一份报告 Schema。"),TREE+"#n0-preview-reports"),
             (t("Canonical encoding and signatures","规范编码与后量子签名"),t("Inspect canonical intents and verify both signature families with the Rust SDK.","使用 Rust SDK 检查规范意图，核验两种后量子签名。"),REFERENCE+"#signatures-and-key-material"),
             (t("Authorization and journal replay","权限核验与日志重放"),t("Run payments and frozen-target recovery. Replay a journal from a trusted genesis in a fresh process.","在本地执行支付与目标冻结的恢复流程，在新进程中从可信创世锚重放日志。"),TREE+"#execute-and-replay-locally"),
@@ -195,7 +195,6 @@ class Page:
             (t("Integrated recovery walkthrough","四组件恢复演练"),t("Carry a Scanner finding through SDK preparation, two Vault signers, local execution and an offline evidence check.","从 Scanner 的发现出发，经 SDK 准备、两名 Vault 成员签署和本地执行，将恢复结果交给离线核验器。"), TREE+"#run-the-integrated-recovery"),
         ]
         pending=[
-            (t("Desktop installation and regression","桌面安装与回归"), t("Exercise installation and repeat offline workflows across new desktop builds.", "在新的桌面构建上复核安装过程与离线操作回归。")),
             (t("TypeScript and WebAssembly verifier","TypeScript 与 WebAssembly 核验器"),t("Bring the Rust verification rules to browsers and Node and compare their results with the native SDK.","将 Rust 核验规则带到浏览器和 Node，逐项对照原生 SDK 的结果。")),
             (t("Public testnet opening","公开测试网开放"),t("Publish network parameters, node setup instructions and a verifiable starting point when the network is ready.","网络就绪时发布网络参数、节点接入说明与可核验的起点。")),
         ]
@@ -230,7 +229,8 @@ class Page:
             name = escape(asset["filename"])
             platform = escape(asset["platform"])
             size = f'{asset["bytes"] / 1048576:.1f} MiB'
-            archives.append(action(downloads + name, f'{platform} · {size}', "download", "secondary"))
+            file_type = "DMG" if name.endswith(".dmg") else t("Setup", "安装程序")
+            archives.append(action(downloads + name, f'{platform} · {file_type} · {size}', "download", "secondary"))
             digests.append(f'<div><dt>{platform}</dt><dd><code>{asset["sha256"]}</code></dd></div>')
         def view(kind, alt):
             prefix = "desktop/" + ("" if self.lang == "en" else "zh-") + ("" if kind == "evidence" else kind + "-")
@@ -243,14 +243,14 @@ class Page:
         return f'''<section id="desktop"><h2>Vault Desktop <span class="desktop-version">{version}</span></h2>
 <p>{t("Review a payment or recovery request, verify evidence against your own checkpoint, and trace an account’s authority through a recovery. All three views work offline.", "离线审阅支付或恢复请求，用自己保存的检查点核验证据，并在时间线上逐步查看账户从冻结到新一代授权生效的过程。")}</p>
 <div class="desktop-downloads">{"".join(archives)}</div>
-<p class="desktop-install">{t("Unzip the archive and open Aevotum Vault. The macOS preview uses an ad-hoc signature. The Windows executable is unsigned and requires Microsoft Edge WebView2.", "解压后打开 Aevotum Vault。macOS 预览版使用临时签名。Windows 程序尚未签名，运行需要 Microsoft Edge WebView2。")}</p>
+<p class="desktop-install">{t("On Apple silicon, open the disk image, copy Aevotum Vault to Applications and eject the image. The app has an ad-hoc signature and has not been notarized. On x64 Windows, run the unsigned current-user installer with WebView2 already installed.", "在 Apple 芯片 Mac 上，打开磁盘映像，将 Aevotum Vault 拖到“应用程序”，再推出映像。应用使用临时签名，尚未公证。Windows x86_64 请先安装 WebView2，再运行仅为当前用户安装的程序。Windows 安装包尚未签名。")}</p>
 <div class="desktop-links"><a href="{release}">{t("Release notes", "发行说明")}</a><a href="{downloads}SHA256SUMS.txt">{t("Download SHA-256 checksums", "下载 SHA-256 校验清单")}</a></div>
-<details><summary>{t("Compare archive checksums", "查看压缩包校验值")}</summary><dl class="guide-dl desktop-digests">{"".join(digests)}</dl></details>
+<details><summary>{t("Compare installer checksums", "查看安装包校验值")}</summary><dl class="guide-dl desktop-digests">{"".join(digests)}</dl></details>
 {view("evidence", t("Evidence verified through local height 31, with the checkpoint and stage results visible.", "核验证据至本地高度 31，界面显示所用检查点及各阶段结果。"))}
 {gallery}
-<p>{t("Supply a separately recorded genesis and endpoint. A valid history shows the observed authority epoch and height. A failed check identifies the stage and reason. Export the Rust VerificationReport v1 as JSON.", "请提供另行保存的创世锚和期望终点。核验通过后可查看各步实际授权代际和截至高度；核验失败时可查看阶段与原因。Rust 生成的 VerificationReport v1 可另存为 JSON。")}</p>
+<p>{t("Supply a separately recorded genesis and endpoint. A valid history shows the observed authority epoch and height. A failed check identifies the stage and reason. Export the Rust VerificationReport v1 as JSON.", "请提供另行保存的创世锚和期望终点。核验通过后可查看各步实际授权代际和截至高度。核验失败时可查看阶段与原因。Rust 生成的 VerificationReport v1 可另存为 JSON。")}</p>
 <p>{t("Choose system, light or dark appearance. English, Simplified Chinese and Traditional Chinese are available in the app.", "外观可选跟随系统、浅色或深色。客户端提供英文、简体中文和繁体中文。")}</p>
-<div class="desktop-links"><a href="{BLOB}apps/vault-desktop/README.md">{t("Desktop guide", "桌面使用指南")}</a><a href="{PROJECT["desktop_ci"]}">{t("Native test results", "双平台原生检验记录")}</a></div></section>'''
+<div class="desktop-links"><a href="{BLOB}apps/vault-desktop/README.md">{t("Desktop guide", "桌面使用指南")}</a><a href="{PROJECT["desktop_ci"]}">{t("Installed-app test results", "双平台安装包验收记录")}</a></div></section>'''
 
     def docs(self):
         t=self.t

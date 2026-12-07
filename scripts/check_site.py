@@ -127,7 +127,7 @@ def check():
         assert DESKTOP["source"] == PROJECT["checkpoint"] and DESKTOP["tag"] == "vault-desktop-v" + DESKTOP["version"]
         release = PROJECT["software"] + "/releases/"
         base_download = release + "download/" + DESKTOP["tag"] + "/"
-        filenames = {"Vault-Desktop-aarch64-apple-darwin.zip", "Vault-Desktop-x86_64-pc-windows-msvc.zip"}
+        filenames = {"Vault-Desktop-macOS-arm64.dmg", "Vault-Desktop-Windows-x86_64-setup.exe"}
         assert {a["filename"] for a in DESKTOP["archives"]} == filenames and len(DESKTOP["archives"]) == 2
         expected_links = {base_download + name for name in filenames | {"SHA256SUMS.txt"}}
         assert {link for link in doc.references if "/releases/download/" in link} == expected_links
