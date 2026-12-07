@@ -119,11 +119,17 @@ def check():
         doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
         assert "desktop" in doc.ids and DESKTOP["ci"] in doc.references
         assert "wasm" in doc.ids and PROJECT["ci"] in doc.references
-        assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/packages/sdk-js/README.md' in doc.references
+        assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["sdk_package"]["source"]}/packages/sdk-js/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
         guide = html[(OUT / directory(lang, "sdk") / "index.html").resolve()]
         assert {"start", "rust", "cnsa2", "cbom", "typescript", "jvm", "swift", "php", "cpp", "python",
                 "external-checkpoints", "reports"}.issubset(guide.ids)
+        agreements=json.loads((ROOT/"content/agreements.json").read_bytes())
+        assert agreements["source"] == PROJECT["checkpoint"] and "agreements" in guide.ids
+        assert f'{PROJECT["software"]}/blob/{agreements["source"]}/crates/sdk/AGREEMENTS.md' in guide.references
+        assert (agreements["original"]["round"], agreements["amendment"]["round"]) == ("1","2")
+        assert agreements["original"]["signing_epoch"]=="0" and agreements["original"]["current_epoch"]=="1"
+        assert agreements["static_stale"]=="valid" and agreements["decision"]=="rejected"
         sdk_version = PROJECT["sdk_package"]["version"]
         registry = PROJECT["crates_io_published"]
         rust_install_reference = (f"https://crates.io/crates/aevotum-sdk/{sdk_version}" if registry else
@@ -144,7 +150,7 @@ def check():
             assert f"{sdk_release}aevotum-sdk-{sdk_version}-{target}.zip" in guide.references
         assert "external-checkpoints" in doc.ids
         skin = "desktop/" + ("" if lang == "en" else "zh-")
-        for prefix in ("", "request-", "history-"):
+        for prefix in ("", "request-", "history-", "custody-"):
             for mode in ("light", "dark"):
                 filename = skin + prefix + mode + ".png"
                 assert any(ref.endswith(filename) for ref in doc.references)
@@ -160,7 +166,7 @@ def check():
         assert release + "tag/" + DESKTOP["tag"] in doc.references
         body = (OUT / directory(lang, "docs") / "index.html").read_text()
         sdk_package = PROJECT["sdk_package"]
-        assert sdk_package["artifact"].startswith(PROJECT["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
+        assert sdk_package["artifact"].startswith(sdk_package["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
         assert re.fullmatch(r"[a-f0-9]{64}", sdk_package["sha256"]) and sdk_package["sha256"] in body
         assert sdk_package["filename"] in body and sdk_package["expires"] in body
         doc_dir = OUT / directory(lang, "docs")

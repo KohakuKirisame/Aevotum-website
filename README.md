@@ -41,3 +41,5 @@ The [SDK integration guide](https://aevotum.dev/sdk/) and [Chinese edition](http
 
 
 The SDK guide includes the Rust CNSA 2.0 application parameter selection and a copyable workflow for the released CycloneDX Action. `content/project.json` pins the Action tag and its hosted consumer checks. [CNSA parameters](https://aevotum.dev/sdk/#cnsa2) · [Repository CBOM](https://aevotum.dev/sdk/#cbom)
+
+The two-party agreement section in both SDK guides presents two observed record rounds from the accepted M3 run. `content/agreements.json` pins the source and public result fields. Desktop downloads resolve to the two tested installers and their release checksums. The existing published language SDKs and CBOM Action keep their own release provenance.

@@ -1,20 +1,20 @@
 {
-  "tag": "vault-desktop-v0.3.0",
-  "version": "0.3.0",
-  "source": "4fc53014da9491e92dad65c718b488681a508eaa",
+  "tag": "vault-desktop-v0.4.0",
+  "version": "0.4.0",
+  "source": "008bc81772dc9143bfe45f1b21d2e2d760e24b8a",
   "archives": [
     {
       "platform": "macOS ARM64",
       "filename": "Vault-Desktop-macOS-arm64.dmg",
-      "bytes": 3874819,
-      "sha256": "d1a91d2bb149c476d52068fea7b10b429811655d25d39c95357943727e25d851"
+      "bytes": 4142852,
+      "sha256": "2a0da238054effd75055aa29edbdf644c149363248c5af8e17b61390f66cb563"
     },
     {
       "platform": "Windows x86_64",
       "filename": "Vault-Desktop-Windows-x86_64-setup.exe",
-      "bytes": 2141659,
-      "sha256": "d5ba62e880552093fe4d5c375b00a619574d708e760ae83af39199d923544dbd"
+      "bytes": 2355605,
+      "sha256": "3292f2f66a8d2cc476a4dd43fc41a2bf078809e2042f162ea5f75e136db74d4b"
     }
   ],
-  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47796194247"
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47920388974"
 }

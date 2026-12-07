@@ -2,7 +2,7 @@
 from html import escape
 
 
-def render(page, project):
+def render(page, project, agreements):
     t = page.t
     code = page.code
     version = project["sdk_package"]["version"]
@@ -29,7 +29,7 @@ def render(page, project):
         return "<p>" + t(en, zh) + "</p>"
 
     topics = [
-        ("start", t("Run the example", "运行样例")), ("rust", "Rust"),
+        ("start", t("Run the example", "运行样例")), ("rust", "Rust"), ("agreements", t("Two-party agreements","两方电子协议")),
         ("cnsa2", t("CNSA 2.0 parameters", "CNSA 2.0 参数")), ("cbom", t("Scan a repository", "生成仓库 CBOM")),
         ("typescript", "TypeScript / JavaScript"),
         ("python", "Python"), ("jvm", "Java / Kotlin"), ("swift", "Swift"), ("php", "PHP"), ("cpp", "C++ / C"),
@@ -71,6 +71,24 @@ def render(page, project):
         code(f"cargo new verify-release\ncd verify-release\n{install}\ncurl -fsSL {raw_example} -o src/main.rs\ncargo run --release -- ../example") +
         paragraph("Use <code>signing</code> for Rust signing operations with caller-supplied entropy. Before a wallet installs a recovered authority, its host must enforce the verified recovery state. The wallet or chain contract enforces the account's spending rules.",
                   "Rust 签署操作通过 <code>signing</code> 启用，随机源由调用方提供。钱包要切换到恢复后的权限，宿主还须执行已核验的恢复状态。外部链上的检查点只记录承诺，账户支出仍由原钱包或合约控制。") + rust_links))
+    cases = (agreements["original"], agreements["amendment"])
+    columns = [t("Round","轮次"), t("Confirmed height","登记高度"), t("First party’s signing epoch","第一方签署代际"), t("Epoch at replay","核验终点代际")]
+    rows = "".join("<tr>" + "".join(f"<td>{escape(row[k])}</td>" for k in ("round","confirmed_height","signing_epoch","current_epoch")) + "</tr>" for row in cases)
+    table = '<table class="m3-records"><thead><tr>' + "".join(f'<th scope="col">{c}</th>' for c in columns) + '</tr></thead><tbody>' + rows + '</tbody></table>'
+    source = f'{repo}/blob/{agreements["source"]}/crates/sdk/AGREEMENTS.md'
+    image_prefix = "desktop/" + ("" if page.lang == "en" else "zh-") + "custody-"
+    preview = (f'<picture class="desktop-preview m3-screen"><source media="(prefers-color-scheme: dark)" srcset="{page.asset(image_prefix+"dark.png")}">'
+               f'<img loading="lazy" decoding="async" width="1050" height="770" src="{page.asset(image_prefix+"light.png")}" '
+               f'alt="{t("Vault Desktop reviewing the first party’s synthetic agreement, its files and exact fee.","Vault 桌面端核对第一方的合成协议、附件和固定费用。")}"></picture>')
+    sections.append(section("agreements", title["agreements"], paragraph(
+        "Both parties sign the same document commitment. The fee payer signs separately. An amendment includes the digest of the previous confirmed round.",
+        "双方签署同一份文档承诺，费用由指定付款方另行授权。修订轮引用上一轮已确认记录的摘要。") +
+        preview + table + paragraph("These results come from the public two-party example. The first party changed keys after round one. Its earlier record still verifies at the later checkpoint. A signature collected under the retired policy is rejected on submission.",
+                          "表中结果取自公开的两方示例。第一方在首轮登记后换钥，原记录仍能在后来的检查点通过核验。若此时再提交旧策略下收集的签名，登记会被拒绝。") +
+        code(f"git clone {repo}.git\ncd Aevotum\ngit checkout --detach {agreements['source']}\npython3 scripts/bootstrap.py\npython3 scripts/check_agreements.py --output .local/agreements") +
+        paragraph("Run this from the source checkout. The Rust agreements feature verifies the historical policy offline. Vault Desktop 0.4.0 can sign each role, register the result and save its checkpoint.",
+                  "从固定版本源码运行此命令。Rust 的 agreements 功能在本机核验历史权限；Vault Desktop 0.4.0 可按角色签署、登记协议并保存检查点。") +
+        links((source,t("Reproduce the agreement","复现两方协议")), (page.href("docs")+"#desktop",t("Install Vault Desktop","安装 Vault 桌面端")))))
     parameters = paragraph(
         "Select the Rust application profile cnsa2-parameters-v1 for ML-DSA-87 signatures, ML-KEM-1024 key establishment and SHA-384. Enable signing to create ML-DSA-87 signatures. The N0 recovery verifier uses the registry recorded in its historical evidence.",
         "Rust 应用参数组 cnsa2-parameters-v1 提供 ML-DSA-87 签名核验、ML-KEM-1024 密钥建立与 SHA-384 摘要。启用 signing 即可创建 ML-DSA-87 签名。已有 N0 恢复证据继续按其历史注册表重放。")

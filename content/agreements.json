@@ -1,0 +1,26 @@
+{
+  "source": "008bc81772dc9143bfe45f1b21d2e2d760e24b8a",
+  "sdk_version": "0.1.0-preview.4",
+  "profile": "agreement-replay-v1",
+  "original": {
+    "round": "1",
+    "record": "cc6cff33de03114ecb4134921e60027b814d769a0f13e90545ccf4737f1b1855e7dbbe8d9aafddebde5049aa104e25f5",
+    "confirmed_height": "10",
+    "as_of_height": "11",
+    "latest_round": "2",
+    "signing_epoch": "0",
+    "current_epoch": "1"
+  },
+  "amendment": {
+    "round": "2",
+    "record": "e3b941dcb9b220917d0e3020c25749095379e988697548c759475e4159e865843f1261762ac749423cd2a5a53c23f325",
+    "confirmed_height": "11",
+    "as_of_height": "11",
+    "latest_round": "2",
+    "signing_epoch": "1",
+    "current_epoch": "1"
+  },
+  "controls": 41,
+  "static_stale": "valid",
+  "decision": "rejected"
+}
