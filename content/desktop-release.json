@@ -1,20 +1,60 @@
 {
-  "tag": "vault-desktop-v0.4.0",
-  "version": "0.4.0",
-  "source": "008bc81772dc9143bfe45f1b21d2e2d760e24b8a",
+  "tag": "vault-desktop-v0.5.0",
+  "version": "0.5.0",
+  "source": "1acd6d50a5c9e384950719c0a0792c0be38b489c",
+  "url": "https://github.com/KohakuKirisame/Aevotum/releases/tag/vault-desktop-v0.5.0",
+  "published_at": "2026-12-08T14:28:45Z",
+  "prerelease": true,
+  "checksums": {
+    "filename": "SHA256SUMS.txt",
+    "bytes": 201,
+    "sha256": "fa1efdc32d35b6097df77feec021138d3044720b6810330a4b9ab0132a7ab821",
+    "url": "https://github.com/KohakuKirisame/Aevotum/releases/download/vault-desktop-v0.5.0/SHA256SUMS.txt"
+  },
   "archives": [
     {
       "platform": "macOS ARM64",
       "filename": "Vault-Desktop-macOS-arm64.dmg",
-      "bytes": 4142852,
-      "sha256": "2a0da238054effd75055aa29edbdf644c149363248c5af8e17b61390f66cb563"
+      "bytes": 5324175,
+      "sha256": "262b83f233eecf5ecbb59d8eb6ea5b62d7ee21f4ad4dd262661e809111f5e5d5",
+      "url": "https://github.com/KohakuKirisame/Aevotum/releases/download/vault-desktop-v0.5.0/Vault-Desktop-macOS-arm64.dmg"
     },
     {
       "platform": "Windows x86_64",
       "filename": "Vault-Desktop-Windows-x86_64-setup.exe",
-      "bytes": 2355605,
-      "sha256": "3292f2f66a8d2cc476a4dd43fc41a2bf078809e2042f162ea5f75e136db74d4b"
+      "bytes": 113915363,
+      "sha256": "11aade618846bd0c7b65783ae64765186851e481223e64a4eee66ad782f0d7dc",
+      "url": "https://github.com/KohakuKirisame/Aevotum/releases/download/vault-desktop-v0.5.0/Vault-Desktop-Windows-x86_64-setup.exe"
     }
   ],
-  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47920388974"
+  "acceptance": {
+    "windows": {
+      "status": "passed",
+      "source": "maintainer-confirmation"
+    },
+    "macos": {
+      "status": "passed",
+      "source": "independent-arm64-build-and-offline-installed-launch"
+    }
+  },
+  "previous": {
+    "tag": "vault-desktop-v0.4.0",
+    "version": "0.4.0",
+    "source": "008bc81772dc9143bfe45f1b21d2e2d760e24b8a",
+    "archives": [
+      {
+        "platform": "macOS ARM64",
+        "filename": "Vault-Desktop-macOS-arm64.dmg",
+        "bytes": 4142852,
+        "sha256": "2a0da238054effd75055aa29edbdf644c149363248c5af8e17b61390f66cb563"
+      },
+      {
+        "platform": "Windows x86_64",
+        "filename": "Vault-Desktop-Windows-x86_64-setup.exe",
+        "bytes": 2355605,
+        "sha256": "3292f2f66a8d2cc476a4dd43fc41a2bf078809e2042f162ea5f75e136db74d4b"
+      }
+    ],
+    "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47920388974"
+  }
 }

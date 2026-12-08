@@ -30,7 +30,7 @@ def read_data(name):
 
 PROJECT = read_data("project")
 DESKTOP = read_data("desktop-release")
-DESKTOP_PREVIEW = PROJECT["desktop_preview"]
+DESKTOP_ARCHIVE = DESKTOP["previous"]
 AGREEMENTS = read_data("agreements")
 N1 = read_data("n1")
 DEMO = read_data("demo")
@@ -153,10 +153,15 @@ class Page:
 
     def home(self):
         t=self.t
+        installers = "".join(
+            f'<a href="{escape(asset["url"])}">{escape(asset["platform"])}</a>'
+            for asset in DESKTOP["archives"]
+        )
         hero=f'''<section class="hero" id="overview" data-enter><div class="wrap hero-wrap"><div class="hero-main hero-text">
 <div class="hero-copy"><h1><span class="signal"><i></i>{t("Aevotum · Crypto-agile, post-quantum SDK","Aevotum 时誓 · 后量子签名与密码学敏捷性")}</span><span class="hero-first">{t("Keys come and&nbsp;go.","密钥终会换代。")}</span><em>{t("Own it for good.","为永久持有而生。")}</em></h1>
 <p class="hero-lead">{t("Recover an account with new keys. Give wallets, Sigstore pipelines and AI model registries a history they can verify offline.","换一代密钥，还是你的账户。钱包、Sigstore 制品链和 AI 模型平台都能用同一内核，离线核验每次交接。")}</p>
-<div class="actions">{action(self.href("demo"),t("Explore the demo","体验恢复演示"))}{action(self.href("sdk"),t("Build with the SDK","接入可信 SDK"),"book","secondary")}<a class="text-link" href="{self.href("docs")}#desktop">{t("Explore Vault Desktop","了解 Vault 桌面端")}{icon("arrow")}</a></div></div>
+<div class="actions">{action(self.href("demo"),t("Explore the demo","体验恢复演示"))}{action(self.href("sdk"),t("Build with the SDK","接入可信 SDK"),"book","secondary")}<a class="text-link" href="{self.href("docs")}#desktop">{t("Download Vault Desktop","下载 Vault 桌面端")}{icon("download")}</a></div>
+<div class="desktop-links" aria-label="{t("Vault Desktop installers","Vault 桌面端安装包")}">{installers}<a href="{escape(DESKTOP["checksums"]["url"])}">SHA-256</a></div></div>
 <div class="sculpture"><div class="art-layer orbit-layer">{paint_orbits()}</div><div class="art-layer knot-layer"><div class="engraving"><img class="knot" width="760" height="600" src="{self.asset("continuity.svg")}" alt="" fetchpriority="high">{traces()}</div></div>
 <button type="button" data-motion-toggle class="motion-button" aria-pressed="false" data-pause="{t("Pause animation","暂停动画")}" data-play="{t("Resume animation","继续动画")}" aria-label="{t("Pause animation","暂停动画")}">{icon("pause")}{icon("play")}</button></div></div>
 <div class="hero-facts"><div><span class="micro">{t("Research network","研究网络")}</span><strong><i class="state-dot"></i>{t("N1 research devnet","N1 研究开发网")}</strong></div><div><span class="micro">{t("Recovery policy","恢复策略")}</span><strong>{t("2 of 3 members","三名成员，两名授权")}</strong></div><div class="fact-link"><a href="{self.href("progress")}#testnet"><span class="micro">{t("Testnet target","测试网目标日期")}</span><strong><time datetime="{PROJECT["testnet_target"]}">{self.target_date(short=True)}</time>{icon("arrow")}</strong></a></div></div></div></section>'''
@@ -197,7 +202,7 @@ class Page:
             (t("TypeScript SDK · verification checkpoint", "TypeScript SDK · 核验交付版本"), t("Download the versioned preview or run its verifier in your browser. The installed package matches native Rust across 25 encodings, 30 signature cases and 43 full reports.", "下载固定版本预览包，或直接在浏览器核验本地证据。已安装的包与原生 Rust 对照了 25 组编码、30 组签名和 43 份完整报告。"), self.href("docs")+"#typescript"),
             (t("Offline WebAssembly verifier", "离线 WebAssembly 核验器"), t("Node.js and Chromium run the shared Rust verifier for both signature families and local history replay.", "Node.js 和 Chromium 使用共享 Rust 核验器验证两种后量子签名并重放本地历史。"), self.href("docs")+"#wasm"),
             (t("Two-party agreements","两方电子协议"), t("Both parties approve the same document. Replay the first round after a key change, then follow the amendment back to the original record.", "双方批准同一份文档。换钥后可重放首轮，并从修订轮追溯原记录。"), self.href("sdk")+"#agreements"),
-            (t("Vault Desktop 0.5.0 source preview","Vault Desktop 0.5.0 源码预览"), t("Inspect a proved balance and its payment policy, prepare a transfer and export the signed test payment.", "查看经证明的余额及支付策略，准备转账并导出已签署的测试交易。"), self.href("docs")+"#desktop"),
+            (t("Vault Desktop 0.5.0","Vault Desktop 0.5.0"), t("Inspect a proved balance and its payment policy, prepare a transfer and export the signed test payment.", "查看经证明的余额及支付策略，准备转账并导出已签署的测试交易。"), self.href("docs")+"#desktop"),
             (t("N0 Preview · VerificationReport v1","N0 Preview · 核验报告 v1"),t("Reproduce six frozen reports, including the same history checked against two different endpoints. The default Rust SDK and CLI share the report schema.","重建六份固定报告，其中两份用不同终点核验同一段历史。默认 Rust SDK 与 CLI 使用同一份报告 Schema。"),TREE+"#n0-preview-reports"),
             (t("Canonical encoding and signatures","规范编码与后量子签名"),t("Inspect canonical intents and verify both signature families with the Rust SDK.","使用 Rust SDK 检查规范意图，核验两种后量子签名。"),REFERENCE+"#signatures-and-key-material"),
             (t("Authorization and journal replay","权限核验与日志重放"),t("Run payments and frozen-target recovery. Replay a journal from a trusted genesis in a fresh process.","在本地执行支付与目标冻结的恢复流程，在新进程中从可信创世锚重放日志。"),TREE+"#execute-and-replay-locally"),
@@ -207,11 +212,11 @@ class Page:
             (t("Integrated recovery walkthrough","四组件恢复演练"),t("Carry a Scanner finding through SDK preparation, two Vault signers, local execution and an offline evidence check.","从 Scanner 的发现出发，经 SDK 准备、两名 Vault 成员签署和本地执行，将恢复结果交给离线核验器。"), TREE+"#run-the-integrated-recovery"),
         ]
         pending=[
-            (t("Vault Desktop 0.5.0 Windows acceptance","Vault Desktop 0.5.0 Windows 验收"), t("Manual acceptance is pending. The installer will be available after the package is built.","Windows 待人工验收，安装包生成后提供。")),            (t("Public testnet opening","公开测试网开放"),t("Publish network parameters, node setup instructions and a verifiable starting point when the network is ready.","网络就绪时发布网络参数、节点接入说明与可核验的起点。")),
+            (t("Public testnet opening","公开测试网开放"),t("Publish network parameters, node setup instructions and a verifiable starting point when the network is ready.","网络就绪时发布网络参数、节点接入说明与可核验的起点。")),
         ]
         done=''.join(f'<li><span class="list-icon">{icon("check")}</span><div><h3>{a}</h3><p>{b}</p></div><a class="icon-link" href="{url}" aria-label="{a}">{icon("arrow")}</a></li>' for a,b,url in completed)
         todo=''.join(f'<li><span class="list-icon open">{icon("clock")}</span><div><h3>{a}</h3><p>{b}</p></div></li>' for a,b in pending)
-        return head+f'''<div class="wrap reading">{current}<section class="reading-section"><div class="reading-title"><h2>{t("Available now","现已交付")}</h2><span class="micro">{PROJECT["checked"]} · <a href="{CORE}/commit/{DESKTOP_PREVIEW["source"]}">{DESKTOP_PREVIEW["source"][:7]}</a></span></div><ul class="ledger-list">{done}</ul><a class="text-link" href="{PROJECT["ci"]}">{t("View the N0 and SDK CI run","查看 N0 与 SDK 的 CI 记录")}{icon("external")}</a></section><section class="reading-section" id="todo"><div class="reading-title"><h2>{t("To do","待办事项")}</h2></div><ul class="ledger-list">{todo}</ul></section></div>'''
+        return head+f'''<div class="wrap reading">{current}<section class="reading-section"><div class="reading-title"><h2>{t("Available now","现已交付")}</h2><span class="micro">{PROJECT["checked"]} · <a href="{CORE}/commit/{DESKTOP["source"]}">{DESKTOP["source"][:7]}</a></span></div><ul class="ledger-list">{done}</ul><a class="text-link" href="{PROJECT["ci"]}">{t("View the N0 and SDK CI run","查看 N0 与 SDK 的 CI 记录")}{icon("external")}</a></section><section class="reading-section" id="todo"><div class="reading-title"><h2>{t("To do","待办事项")}</h2></div><ul class="ledger-list">{todo}</ul></section></div>'''
 
     def demo(self):
         t=self.t
@@ -243,18 +248,23 @@ class Page:
     def desktop(self):
         t = self.t
         version = DESKTOP["version"]
-        preview = DESKTOP_PREVIEW["version"]
-        preview_source = CORE + "/tree/" + DESKTOP_PREVIEW["source"] + "/apps/vault-desktop"
-        release = CORE + "/releases/tag/" + DESKTOP["tag"]
-        downloads = CORE + "/releases/download/" + DESKTOP["tag"] + "/"
-        archives, digests = [], []
-        for asset in DESKTOP["archives"]:
-            name = escape(asset["filename"])
-            platform = escape(asset["platform"])
-            size = f'{asset["bytes"] / 1048576:.1f} MiB'
-            file_type = "DMG" if name.endswith(".dmg") else t("Setup", "安装程序")
-            archives.append(action(downloads + name, f'{platform} · {file_type} · {size}', "download", "secondary"))
-            digests.append(f'<div><dt>{platform}</dt><dd><code>{asset["sha256"]}</code></dd></div>')
+        current_source = CORE + "/tree/" + DESKTOP["source"] + "/apps/vault-desktop"
+        archived = DESKTOP_ARCHIVE["version"]
+        archived_release = CORE + "/releases/tag/" + DESKTOP_ARCHIVE["tag"]
+        archived_downloads = CORE + "/releases/download/" + DESKTOP_ARCHIVE["tag"] + "/"
+
+        def release_files(manifest, link_for):
+            buttons, digests = [], []
+            for asset in manifest["archives"]:
+                platform = escape(asset["platform"])
+                size = f'{asset["bytes"] / 1048576:.1f} MiB'
+                file_type = "DMG" if asset["filename"].endswith(".dmg") else t("Setup", "安装程序")
+                buttons.append(action(escape(link_for(asset)), f'{platform} · {file_type} · {size}', "download", "secondary"))
+                digests.append(f'<div><dt>{platform}</dt><dd><code>{asset["sha256"]}</code></dd></div>')
+            return "".join(buttons), "".join(digests)
+
+        installers, digests = release_files(DESKTOP, lambda asset: asset["url"])
+        old_installers, old_digests = release_files(DESKTOP_ARCHIVE, lambda asset: archived_downloads + asset["filename"])
         def view(kind, alt):
             prefix = "desktop/" + ("" if self.lang == "en" else "zh-") + ("" if kind == "evidence" else kind + "-")
             return f'<picture class="desktop-preview"><source media="(prefers-color-scheme: dark)" srcset="{self.asset(prefix+"dark.png")}"><img width="1050" height="770" loading="lazy" src="{self.asset(prefix+"light.png")}" alt="{alt}"></picture>'
@@ -264,24 +274,26 @@ class Page:
             (t("History timeline","历史时间线"), view("history", t("Local ledger events with height, acceptance and authority epoch after each operation.", "本地账本时间线，逐项显示高度、接纳状态和授权代际。"))),
         ]
         gallery = "".join(f'<details><summary>{title}</summary>{picture}</details>' for title, picture in screens)
-        return f'''<section id="desktop"><h2>Vault Desktop <span class="desktop-version">{preview}</span></h2>
-<p><strong>{t("Source preview", "源码预览")}</strong> · <a href="{preview_source}">{t("View Vault Desktop source", "查看 Vault Desktop 源码")}</a></p>
+        return f'''<section id="desktop"><h2>Vault Desktop <span class="desktop-version">{version}</span></h2>
+<div class="desktop-downloads">{installers}</div>
+<div class="desktop-links"><a href="{escape(DESKTOP["url"])}">{t("Release notes", "发行说明")}</a><a href="{escape(DESKTOP["checksums"]["url"])}">{t("Download SHA-256 checksums", "下载 SHA-256 校验清单")}</a><a href="{current_source}">{t("View Vault Desktop source", "查看 Vault Desktop 源码")}</a></div>
+<details><summary>{t("Compare 0.5.0 installer checksums", "查看 0.5.0 安装包校验值")}</summary><dl class="guide-dl desktop-digests">{digests}</dl></details>
 <p>{t("Wallet shows test assets and their spending policy at the checkpoint you choose. Verify both accounts before preparing a transfer. Signing and recovery opens the protected window to approve it with an encrypted key. Verification holds request review, evidence reports and history.", "在“钱包”中查看所选检查点认证的测试资产及支付策略。核验付款与收款账户后即可准备转账。在独立的“签署与恢复”窗口用加密钥包批准交易。“核验”汇集请求审阅、证据报告和历史。")}</p>
-<p class="desktop-install">{t("The Windows build includes its own sandboxed Chromium runtime. Windows is pending manual acceptance. The installer will be available after the package is built.", "Windows 版自带沙箱化 Chromium，待人工验收，安装包生成后提供。")}</p>
+<p class="desktop-install">{t("On Apple silicon, open the disk image and move Vault Desktop to Applications. On x64 Windows, run the current-user installer. It includes a sandboxed Chromium runtime. The maintainer confirmed Windows manual acceptance.", "在 Apple 芯片 Mac 上，打开磁盘映像并将 Vault Desktop 拖到“应用程序”。在 Windows x86_64 上，运行当前用户安装程序。安装包自带沙箱化 Chromium。维护者已确认 Windows 人工验收通过。")}</p>
 {view("wallet", t("The watch wallet shows a proved 1,000-unit test balance and its state height.", "观察钱包显示经证明的 1,000 个测试单位及其状态高度。"))}
 <p>{t("Import the checkpoint through a trusted channel, then select the account proof. Save a public address with a label for later. Reopen its checkpoint and proof to see the balance. Spending requires the corresponding keys and policy approvals.", "先从可信渠道导入检查点，再选择账户证明。可保存公开地址并添加备注，重开后核验检查点和账户证明即可查看余额。支付需要对应私钥和策略授权。")}</p>
 <p>{t("The verification workspace replays local history against an independently saved genesis and endpoint. Review the authority epoch and height, or export the Rust VerificationReport v1 as JSON.", "核验工作区使用独立保存的创世锚和期望终点重放本地历史，可查看授权代际和高度，也可导出 Rust 生成的 VerificationReport v1 JSON。")}</p>
 <p>{t("Choose from 17 interface languages and system, light or dark appearance. Arabic uses a right-to-left layout.", "客户端提供 17 种界面语言。阿拉伯语从右向左显示，外观可选跟随系统、浅色或深色。")}</p>
-<div class="desktop-links"><a href="{CORE}/blob/{DESKTOP_PREVIEW["source"]}/apps/vault-desktop/README.md">{t("Preview guide","预览使用指南")}</a></div>
-<section id="desktop-archive"><h3>{t("Previous release", "历史版本")} · {version}</h3>
+<div class="desktop-links"><a href="{CORE}/blob/{DESKTOP["source"]}/apps/vault-desktop/README.md">{t("Desktop guide","桌面使用指南")}</a></div>
+<section id="desktop-archive"><h3>{t("Previous release", "历史版本")} · {archived}</h3>
 <p>{t("The 0.4.0 installers cover local evidence verification, request reviews, history, agreements and frozen-target recovery. They require the original platform runtimes, including Edge WebView2 on Windows.", "0.4.0 安装包支持本地证据核验、请求审阅、历史、协议和目标冻结后的恢复。该版本使用原有平台运行时，Windows 需要 Edge WebView2。")}</p>
-<div class="desktop-downloads">{"".join(archives)}</div>
-<div class="desktop-links"><a href="{release}">{t("Release notes", "发行说明")}</a><a href="{downloads}SHA256SUMS.txt">{t("Download SHA-256 checksums", "下载 SHA-256 校验清单")}</a></div>
-<details><summary>{t("Compare installer checksums", "查看安装包校验值")}</summary><dl class="guide-dl desktop-digests">{"".join(digests)}</dl></details>
+<div class="desktop-downloads">{old_installers}</div>
+<div class="desktop-links"><a href="{archived_release}">{t("0.4.0 release notes", "0.4.0 发行说明")}</a><a href="{archived_downloads}SHA256SUMS.txt">{t("Download SHA-256 checksums", "下载 SHA-256 校验清单")}</a></div>
+<details><summary>{t("Compare 0.4.0 installer checksums", "查看 0.4.0 安装包校验值")}</summary><dl class="guide-dl desktop-digests">{old_digests}</dl></details>
 <details><summary>{t("0.4.0 review screens", "0.4.0 审阅界面")}</summary>
 {view("evidence", t("Version 0.4.0 verified a recovery history through height 31.", "0.4.0 版本核验恢复历史至高度 31。"))}
 {gallery}</details>
-<div class="desktop-links"><a href="{CORE}/blob/{DESKTOP["source"]}/apps/vault-desktop/README.md">{t("0.4.0 desktop guide", "0.4.0 桌面使用指南")}</a><a href="{DESKTOP["ci"]}">{t("0.4.0 installed-app results", "0.4.0 双平台安装包验收记录")}</a></div></section></section>'''
+<div class="desktop-links"><a href="{CORE}/blob/{DESKTOP_ARCHIVE["source"]}/apps/vault-desktop/README.md">{t("0.4.0 desktop guide", "0.4.0 桌面使用指南")}</a><a href="{DESKTOP_ARCHIVE["ci"]}">{t("0.4.0 installed-app results", "0.4.0 双平台安装包验收记录")}</a></div></section></section>'''
 
     def docs(self):
         t=self.t
@@ -300,7 +312,7 @@ class Page:
         package = PROJECT["sdk_package"]
         path = "sdk/" + package["version"] + "/"
         install = "npm install --offline ./" + package["filename"]
-        typescript=f'''<section id="typescript"><h2>TypeScript SDK</h2><p>{t("Install the verify-only preview or open the same package in your browser. It checks signatures and replays local evidence against a genesis and endpoint you supply independently.", "可离线安装核验预览包，也可在浏览器打开同一版本。它核验签名，并根据你独立提供的创世锚和期望终点重放本地证据。")}</p><div class="desktop-links"><a download href="{self.asset(path+package["filename"])}">{t("Download SDK", "下载 SDK")} {package["version"]} (.tgz)</a><a href="{self.asset(path+"examples/replay.html")}?lang={self.lang}">{t("Open the browser verifier", "打开浏览器核验器")}</a><a href="{self.asset(path+"SHA256SUMS.txt")}">SHA-256</a></div>{self.code(install)}<p>{t("Use @aevotum/sdk/node or @aevotum/sdk/browser. Both support intent inspection, signature and evidence verification, checkpoint commitments and externally anchored evidence. Export a VerificationReport v1 as JSON, then compare the saved bytes against a fresh replay. Heights and event counts retain all 64 bits. The checkpoint covers Node.js 24.17.0 and Chromium 158.0.8127.107 on macOS ARM64 and Linux x86_64.", "在 Node 或浏览器中使用 @aevotum/sdk/node 或 @aevotum/sdk/browser，两端均支持意图解析、签名与证据核验、检查点承诺计算和外部锚定核验。可以导出 VerificationReport v1 JSON，再与重新核验的字节逐一比对。高度和事件数完整保留 64 位精度。验收覆盖 macOS ARM64 与 Linux x86_64 上的 Node.js 24.17.0 和 Chromium 158.0.8127.107。")}</p><div class="desktop-links"><a href="{self.asset(path+"compatibility.json")}">{t("Compatibility contract","兼容性契约")}</a><a href="{self.asset(path+"package-manifest.json")}">{t("Package file hashes","包内文件校验值")}</a><a href="{CORE}/blob/{package["source"]}/packages/sdk-js/README.md">{t("Install, reproduce and upgrade", "安装、复现与升级")}</a></div><p>{t("For the public example, use the synthetic recovery bundle from CI and the checkpoint recorded in the source. You can also regenerate the bundle locally. The CI archive is retained until", "试用公开样例时，可从 CI 取得合成恢复证据，使用源码中独立记录的检查点。证据也可从固定版本源码在本机重新生成。CI 归档保留至")} <time datetime="{package["expires"]}">{package["expires"]}</time>.</p><div class="desktop-links"><a href="{BLOB}crates/evidence/tests/fixtures/reports/cases.json">{t("Synthetic checkpoints","合成样例检查点")}</a><a href="{package["artifact"]}">{t("Sample inputs and comparison matrix (GitHub sign-in)", "样例输入与逐案矩阵（登录 GitHub）")}</a><a href="{package["ci"]}">{t("Acceptance results","验收记录")}</a></div>{self.code(package["sha256"] + "  " + package["filename"])}</section>'''
+        typescript=f'''<section id="typescript"><h2>TypeScript SDK</h2><p>{t("Install the verify-only preview or open the same package in your browser. It checks signatures and replays local evidence against a genesis and endpoint you supply independently.", "可离线安装核验预览包，也可在浏览器打开同一版本。它核验签名，并根据你独立提供的创世锚和期望终点重放本地证据。")}</p><div class="desktop-links"><a download href="{self.asset(path+package["filename"])}">{t("Download SDK", "下载 SDK")} {package["version"]} (.tgz)</a><a href="{self.asset(path+"examples/replay.html")}?lang={self.lang}">{t("Open the browser verifier", "打开浏览器核验器")}</a><a href="{self.asset(path+"SHA256SUMS.txt")}">SHA-256</a></div>{self.code(install)}<p>{t("Use @aevotum/sdk/node or @aevotum/sdk/browser. Both support intent inspection, signature and evidence verification, checkpoint commitments and externally anchored evidence. Export a VerificationReport v1 as JSON, then compare the saved bytes against a fresh replay. Heights and event counts retain all 64 bits. The checkpoint covers Node.js 24.17.0 and Chromium 158.0.8127.107 on macOS ARM64 and Linux x86_64.", "在 Node 或浏览器中使用 @aevotum/sdk/node 或 @aevotum/sdk/browser，两端均支持意图解析、签名与证据核验、检查点承诺计算和外部锚定核验。可以导出 VerificationReport v1 JSON，再与重新核验的字节逐一比对。高度和事件数完整保留 64 位精度。验收覆盖 macOS ARM64 与 Linux x86_64 上的 Node.js 24.17.0 和 Chromium 158.0.8127.107。")}</p><div class="desktop-links"><a href="{self.asset(path+"compatibility.json")}">{t("Compatibility contract","兼容性契约")}</a><a href="{self.asset(path+"package-manifest.json")}">{t("Package file hashes","包内文件校验值")}</a><a href="{CORE}/blob/{package["source"]}/packages/sdk-js/README.md">{t("Install, reproduce and upgrade", "安装、复现与升级")}</a></div><p>{t("For the public example, use the synthetic recovery bundle from CI and the checkpoint recorded in the source. You can also regenerate the bundle locally. The CI archive is retained until", "试用公开样例时，可从 CI 取得合成恢复证据，使用源码中独立记录的检查点。证据也可从固定版本源码在本机重新生成。CI 归档保留至")} <time datetime="{package["expires"]}">{package["expires"]}</time>.</p><div class="desktop-links"><a href="{CORE}/blob/{package["source"]}/crates/evidence/tests/fixtures/reports/cases.json">{t("Synthetic checkpoints","合成样例检查点")}</a><a href="{package["artifact"]}">{t("Sample inputs and comparison matrix (GitHub sign-in)", "样例输入与逐案矩阵（登录 GitHub）")}</a><a href="{package["ci"]}">{t("Acceptance results","验收记录")}</a></div>{self.code(package["sha256"] + "  " + package["filename"])}</section>'''
         wasm=f'''<section id="wasm"><h2>{pages[7][1]}</h2><p>{t("Build the verify-only module from the pinned checkout. Node.js and Chromium can inspect canonical intents, derive IDs and verify ML-DSA-65 and SLH-DSA-SHA2-192s signatures in memory.", "从固定版本源码构建只读核验模块。Node.js 和 Chromium 可在内存中解析规范意图、派生标识，并核验 ML-DSA-65 和 SLH-DSA-SHA2-192s 签名。")}</p>{self.code("python3 scripts/dev.py rustup target add wasm32-unknown-unknown\npython3 scripts/dev.py cargo install --locked --version 0.2.130 wasm-bindgen-cli --root .tools/wasm-bindgen\npython3 scripts/check_wasm.py --build-only --output .local/wasm-build")}<p>{t("Pass bytes as Uint8Array and checkpoint counts and heights as bigint. Supply your trusted genesis and expected endpoint to replay local evidence. The returned VerificationReport v1 JSON includes the verified height or the rejection stage.", "字节使用 Uint8Array，检查点的事件数和高度使用 bigint。传入独立保存的可信创世锚和期望终点，即可重放本地证据。返回的 VerificationReport v1 JSON 给出核验截至高度或拒绝阶段。")}</p><div class="desktop-links"><a href="{BLOB}crates/sdk-wasm/README.md">{t("Module API and runnable example", "模块接口与可运行示例")}</a><a href="{PROJECT["ci"]}">{t("Native and WebAssembly comparison", "原生与 WebAssembly 对照记录")}</a></div></section>'''
         extra=f'''<section id="tools"><h2>{pages[3][1]}</h2><p>{t("Compare local security inventories with Scanner. Then use Vault to review a synthetic request, exchange offline signatures and submit a recovery.","用 Scanner 对照本地安全清单，再用 Vault 审阅合成请求、交换离线签名并提交恢复。")}</p>{self.code("python3 scripts/scanner_demo.py --output .local/scanner-demo\npython3 scripts/vault_demo.py --output .local/vault-demo")}<p>{t("Both scripts write to new directories. The Vault walkthrough uses public synthetic keys and simulates separate signers on one machine.","两个脚本都写入新目录。Vault 演练使用公开合成密钥，在同一台机器上模拟不同签署人。")}</p><a class="text-link" href="{BLOB}crates/vault/README.md">{t("Read the Vault CLI guide (English)","查看 Vault CLI 指南（英文）")}{icon("external")}</a></section>'''
         workflow=f'''<section id="walkthrough"><h2>{pages[4][1]}</h2><p>{t("On macOS or Linux, take a synthetic account from a Scanner finding through two-member Vault authorization to a replayed ledger and an offline evidence report.","在 macOS 或 Linux 上，从 Scanner 对合成账户的发现出发，经过两名 Vault 成员授权，最终得到可重放的账本和离线证据报告。")}</p>{self.code("python3 scripts/demo_recovery.py --output .local/integrated-recovery")}<a class="text-link" href="{TREE}#run-the-integrated-recovery">{t("Inspect the integration walkthrough (English)","查看集成演练说明（英文）")}{icon("external")}</a></section>'''

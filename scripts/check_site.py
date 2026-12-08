@@ -117,7 +117,7 @@ def check():
               "fonts/dm-sans.woff2","fonts/dm-sans-OFL.txt","fonts/instrument-serif-italic.woff2","fonts/instrument-serif-italic-OFL.txt"}
     for lang in ("en", "zh"):
         doc = html[(OUT / directory(lang, "docs") / "index.html").resolve()]
-        assert "desktop" in doc.ids and DESKTOP["ci"] in doc.references
+        assert "desktop" in doc.ids and DESKTOP["previous"]["ci"] in doc.references
         assert "wasm" in doc.ids and PROJECT["ci"] in doc.references
         assert "typescript" in doc.ids and f'{PROJECT["software"]}/blob/{PROJECT["sdk_package"]["source"]}/packages/sdk-js/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{PROJECT["checkpoint"]}/crates/sdk-wasm/README.md' in doc.references
@@ -130,10 +130,10 @@ def check():
         assert re.fullmatch(r"[a-f0-9]{40}", n1["source"])
         assert n1["evidence"] == "local-macos-arm64" and n1["header_height"] == n1["state_height"] + 1
         assert n1["amount"] == 100 and n1["fee"] == 1
-        preview = PROJECT["desktop_preview"]
-        assert preview["version"] == "0.5.0" and preview["windows_status"] == "manual-acceptance-pending"
-        assert re.fullmatch(r"[a-f0-9]{40}", preview["source"]) and "desktop-archive" in doc.ids
-        assert f'{PROJECT["software"]}/tree/{preview["source"]}/apps/vault-desktop' in doc.references
+        assert DESKTOP["version"] == "0.5.0" and "desktop-archive" in doc.ids
+        assert DESKTOP["acceptance"]["windows"] == {"status": "passed", "source": "maintainer-confirmation"}
+        assert DESKTOP["acceptance"]["macos"]["status"] == "passed"
+        assert f'{PROJECT["software"]}/tree/{DESKTOP["source"]}/apps/vault-desktop' in doc.references
         assert n1["threshold"] == 3 and n1["validators"] == 4 and n1["conflict"] == "REPLAYED_NONCE"
         assert "n1" in doc.ids and "n1" in guide.ids and n1["ci"] in doc.references
         assert f'{PROJECT["software"]}/blob/{n1["source"]}/network/n1/README.md' in doc.references
@@ -169,17 +169,26 @@ def check():
         assert f'{PROJECT["software"]}/blob/{DESKTOP["source"]}/apps/vault-desktop/README.md' in doc.references
         assert re.fullmatch(r"[a-f0-9]{40}", DESKTOP["source"]) and DESKTOP["tag"] == "vault-desktop-v" + DESKTOP["version"]
         release = PROJECT["software"] + "/releases/"
+        current_assets = DESKTOP["archives"] + [DESKTOP["checksums"]]
+        current_links = {asset["url"] for asset in current_assets}
         base_download = release + "download/" + DESKTOP["tag"] + "/"
-        filenames = {"Vault-Desktop-macOS-arm64.dmg", "Vault-Desktop-Windows-x86_64-setup.exe"}
-        assert {a["filename"] for a in DESKTOP["archives"]} == filenames and len(DESKTOP["archives"]) == 2
-        expected_links = {base_download + name for name in filenames | {"SHA256SUMS.txt"}}
-        assert {link for link in doc.references if "/releases/download/" in link} == expected_links
-        assert release + "tag/" + DESKTOP["tag"] in doc.references
+        assert DESKTOP["checksums"]["filename"] == "SHA256SUMS.txt"
+        assert {asset["platform"] for asset in DESKTOP["archives"]} == {"macOS ARM64", "Windows x86_64"}
+        assert len(current_links) == len(current_assets) == 3 and DESKTOP["prerelease"]
+        for asset in current_assets:
+            assert asset["url"] == base_download + asset["filename"] and asset["bytes"] > 0
+            assert re.fullmatch(r"[a-f0-9]{64}", asset["sha256"])
+        prior = DESKTOP["previous"]
+        prior_base = release + "download/" + prior["tag"] + "/"
+        prior_links = {prior_base + asset["filename"] for asset in prior["archives"]} | {prior_base + "SHA256SUMS.txt"}
+        assert {link for link in doc.references if "/releases/download/" in link} == current_links | prior_links
+        assert DESKTOP["url"] == release + "tag/" + DESKTOP["tag"] and DESKTOP["url"] in doc.references
         body = (OUT / directory(lang, "docs") / "index.html").read_text()
-        preview_body = body.split('id="desktop"', 1)[1].split('id="desktop-archive"', 1)[0]
-        assert "/releases/download/" not in preview_body and "0.5.0" in preview_body
-        assert ("pending manual acceptance" if lang == "en" else "待人工验收，安装包生成后提供") in preview_body
-        assert ("17 interface languages" if lang == "en" else "17 种界面语言") in preview_body
+        current_body, archive_body = body.split('id="desktop"', 1)[1].split('id="desktop-archive"', 1)
+        assert all(link in current_body for link in current_links) and "0.5.0" in current_body
+        assert all(link not in current_body and link in archive_body for link in prior_links)
+        assert ("maintainer confirmed Windows manual acceptance" if lang == "en" else "维护者已确认 Windows 人工验收通过") in current_body
+        assert ("17 interface languages" if lang == "en" else "17 种界面语言") in current_body
         sdk_package = PROJECT["sdk_package"]
         assert sdk_package["artifact"].startswith(sdk_package["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
         assert re.fullmatch(r"[a-f0-9]{64}", sdk_package["sha256"]) and sdk_package["sha256"] in body
@@ -195,6 +204,7 @@ def check():
             assert asset["bytes"] > 0 and re.fullmatch(r"[a-f0-9]{64}", asset["sha256"]) and asset["sha256"] in body
         home = html[(OUT / directory(lang, "home") / "index.html").resolve()]
         assert any(urlsplit(link).fragment == "desktop" and "docs" in link for link in home.references)
+        assert current_links.issubset(home.references)
     common.update({
         "motion/motion.css", "motion/motion.js", "motion/LICENSE-MIT.txt",
         "moments/moments.js", "moments/lib.js", "moments/pinned-chapters/moment.js", "moments/pinned-chapters/moment.css",

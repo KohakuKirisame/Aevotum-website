@@ -2,7 +2,7 @@
   "software": "https://github.com/KohakuKirisame/Aevotum",
   "website_repo": "https://github.com/KohakuKirisame/Aevotum-website",
   "site_url": "https://aevotum.dev/",
-  "checkpoint": "008bc81772dc9143bfe45f1b21d2e2d760e24b8a",
+  "checkpoint": "1acd6d50a5c9e384950719c0a0792c0be38b489c",
   "checked": "2026-12-08",
   "testnet_target": "2027-01-01",
   "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47924034483",
@@ -20,10 +20,5 @@
   },
   "crates_io_published": true,
   "cbom_action": "cbom-v1.0.0",
-  "cbom_ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47869620698",
-  "desktop_preview": {
-    "version": "0.5.0",
-    "source": "1acd6d50a5c9e384950719c0a0792c0be38b489c",
-    "windows_status": "manual-acceptance-pending"
-  }
+  "cbom_ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/47869620698"
 }
