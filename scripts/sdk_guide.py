@@ -29,7 +29,7 @@ def render(page, project, agreements):
         return "<p>" + t(en, zh) + "</p>"
 
     topics = [
-        ("start", t("Run the example", "运行样例")), ("rust", "Rust"), ("agreements", t("Two-party agreements","两方电子协议")),
+        ("start", t("Run the example", "运行样例")), ("rust", "Rust"), ("n1", t("N1 test assets","N1 测试资产")), ("agreements", t("Two-party agreements","两方电子协议")),
         ("cnsa2", t("CNSA 2.0 parameters", "CNSA 2.0 参数")), ("cbom", t("Scan a repository", "生成仓库 CBOM")),
         ("typescript", "TypeScript / JavaScript"),
         ("python", "Python"), ("jvm", "Java / Kotlin"), ("swift", "Swift"), ("php", "PHP"), ("cpp", "C++ / C"),
@@ -71,6 +71,10 @@ def render(page, project, agreements):
         code(f"cargo new verify-release\ncd verify-release\n{install}\ncurl -fsSL {raw_example} -o src/main.rs\ncargo run --release -- ../example") +
         paragraph("Use <code>signing</code> for Rust signing operations with caller-supplied entropy. Before a wallet installs a recovered authority, its host must enforce the verified recovery state. The wallet or chain contract enforces the account's spending rules.",
                   "Rust 签署操作通过 <code>signing</code> 启用，随机源由调用方提供。钱包要切换到恢复后的权限，宿主还须执行已核验的恢复状态。外部链上的检查点只记录承诺，账户支出仍由原钱包或合约控制。") + rust_links))
+    sections.append(section("n1", t("Verify N1 test assets", "核验 N1 测试资产"), paragraph(
+        "The source Rust SDK verifies N1 account balances, absences and operation receipts with client::n1::verify. Supply the precise query, state height and AppHash from an independently authenticated header. Vault Desktop can import the resulting wallet proof.",
+        "源码版 Rust SDK 的 client::n1::verify 可核验 N1 账户余额、不存在证明与交易回执。请传入具体查询、状态高度和经独立认证的区块头 AppHash。Vault Desktop 可以导入这些钱包证明。") +
+        links((page.href("docs")+"#n1", t("Run the network and verify a payment", "运行开发网并核验付款")))))
     cases = (agreements["original"], agreements["amendment"])
     columns = [t("Round","轮次"), t("Confirmed height","登记高度"), t("First party’s signing epoch","第一方签署代际"), t("Epoch at replay","核验终点代际")]
     rows = "".join("<tr>" + "".join(f"<td>{escape(row[k])}</td>" for k in ("round","confirmed_height","signing_epoch","current_epoch")) + "</tr>" for row in cases)

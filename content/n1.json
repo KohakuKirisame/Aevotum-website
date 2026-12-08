@@ -1,0 +1,12 @@
+{
+  "source": "e0acba4380de5736a9d9afa2c21c0463a19a667e",
+  "ci": "https://github.com/KohakuKirisame/Aevotum/actions/runs/48070351594",
+  "evidence": "local-macos-arm64",
+  "validators": 4,
+  "threshold": 3,
+  "amount": 100,
+  "fee": 1,
+  "state_height": 7,
+  "header_height": 8,
+  "conflict": "REPLAYED_NONCE"
+}

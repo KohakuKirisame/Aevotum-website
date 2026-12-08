@@ -125,7 +125,18 @@ def check():
         assert {"start", "rust", "cnsa2", "cbom", "typescript", "jvm", "swift", "php", "cpp", "python",
                 "external-checkpoints", "reports"}.issubset(guide.ids)
         agreements=json.loads((ROOT/"content/agreements.json").read_bytes())
-        assert agreements["source"] == PROJECT["checkpoint"] and "agreements" in guide.ids
+        assert re.fullmatch(r"[a-f0-9]{40}", agreements["source"]) and "agreements" in guide.ids
+        n1=json.loads((ROOT/"content/n1.json").read_bytes())
+        assert re.fullmatch(r"[a-f0-9]{40}", n1["source"])
+        assert n1["evidence"] == "local-macos-arm64" and n1["header_height"] == n1["state_height"] + 1
+        assert n1["amount"] == 100 and n1["fee"] == 1
+        preview = PROJECT["desktop_preview"]
+        assert preview["version"] == "0.5.0" and preview["windows_status"] == "manual-acceptance-pending"
+        assert re.fullmatch(r"[a-f0-9]{40}", preview["source"]) and "desktop-archive" in doc.ids
+        assert f'{PROJECT["software"]}/tree/{preview["source"]}/apps/vault-desktop' in doc.references
+        assert n1["threshold"] == 3 and n1["validators"] == 4 and n1["conflict"] == "REPLAYED_NONCE"
+        assert "n1" in doc.ids and "n1" in guide.ids and n1["ci"] in doc.references
+        assert f'{PROJECT["software"]}/blob/{n1["source"]}/network/n1/README.md' in doc.references
         assert f'{PROJECT["software"]}/blob/{agreements["source"]}/crates/sdk/AGREEMENTS.md' in guide.references
         assert (agreements["original"]["round"], agreements["amendment"]["round"]) == ("1","2")
         assert agreements["original"]["signing_epoch"]=="0" and agreements["original"]["current_epoch"]=="1"
@@ -150,7 +161,7 @@ def check():
             assert f"{sdk_release}aevotum-sdk-{sdk_version}-{target}.zip" in guide.references
         assert "external-checkpoints" in doc.ids
         skin = "desktop/" + ("" if lang == "en" else "zh-")
-        for prefix in ("", "request-", "history-", "custody-"):
+        for prefix in ("", "request-", "history-", "custody-", "wallet-"):
             for mode in ("light", "dark"):
                 filename = skin + prefix + mode + ".png"
                 assert any(ref.endswith(filename) for ref in doc.references)
@@ -165,6 +176,10 @@ def check():
         assert {link for link in doc.references if "/releases/download/" in link} == expected_links
         assert release + "tag/" + DESKTOP["tag"] in doc.references
         body = (OUT / directory(lang, "docs") / "index.html").read_text()
+        preview_body = body.split('id="desktop"', 1)[1].split('id="desktop-archive"', 1)[0]
+        assert "/releases/download/" not in preview_body and "0.5.0" in preview_body
+        assert ("pending manual acceptance" if lang == "en" else "待人工验收，安装包生成后提供") in preview_body
+        assert ("17 interface languages" if lang == "en" else "17 种界面语言") in preview_body
         sdk_package = PROJECT["sdk_package"]
         assert sdk_package["artifact"].startswith(sdk_package["ci"] + "/artifacts/") and sdk_package["artifact"] in doc.references
         assert re.fullmatch(r"[a-f0-9]{64}", sdk_package["sha256"]) and sdk_package["sha256"] in body
